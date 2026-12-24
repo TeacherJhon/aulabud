@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AulaBud — Gestión Docente</title>
+  <style>
+    :root {
+      --navy-950: #091124;
+      --navy-900: #0F172A;
+      --navy-800: #1E293B;
+      --navy-700: #1E3A8A;
+      --scarlet-600: #DC2626;
+      --scarlet-700: #B91C1C;
+      --scarlet-50: #FEF2F2;
+      --emerald-50: #ECFDF5;
+      --emerald-700: #047857;
+      --amber-50: #FFFBEB;
+      --amber-700: #B45309;
+      --blue-50: #EFF6FF;
+      --blue-700: #1D4ED8;
+      --slate-50: #F8FAFC;
+      --slate-100: #F1F5F9;
+      --slate-200: #E2E8F0;
+      --slate-300: #CBD5E1;
+      --slate-500: #64748B;
+      --slate-700: #334155;
+      --white: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--navy-900);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #app {
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--white);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--slate-200);
+      border-right: 1px solid var(--slate-200);
+      position: relative;
+    }
+
+    header {
+      background: var(--navy-900);
+      color: var(--white);
+      padding: 16px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+
+    .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 6px; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-logo {
+      width: 42px; height: 36px; border-radius: 10px;
+      background: linear-gradient(145deg, #1E293B 0%, #091124 100%);
+      border: 1px solid rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+      overflow: hidden;
+    }
+    .brand-logo svg { width: 38px; height: 32px; display: block; }
+    .brand-title { font-weight: 800; font-size: 17px; line-height: 1.1; }
+    .brand-title span { color: var(--scarlet-600); }
+    .brand-sub { font-size: 10px; color: var(--slate-300); margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .icon-btn {
+      background: var(--navy-800); border: 1px solid #334155; color: var(--white);
+      padding: 6px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--navy-700); }
+
+    .course-bar { display: flex; gap: 6px; align-items: center; }
+    .course-select {
+      flex: 1; background: var(--navy-800); border: 1px solid #334155; color: var(--white);
+      font-size: 13px; font-weight: 700; padding: 8px 10px; border-radius: 9px; outline: none;
+    }
+    .btn-scarlet {
+      background: var(--scarlet-600); color: var(--white); border: none;
+      padding: 8px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-scarlet:hover { background: var(--scarlet-700); }
+
+    .btn-navy {
+      background: var(--navy-900); color: var(--white); border: none;
+      padding: 8px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-navy:hover { background: var(--navy-700); }
+
+    .period-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      background: var(--navy-950); padding: 4px; border-radius: 11px; margin-top: 12px;
+    }
+    .period-tab {
+      border: none; background: transparent; color: var(--slate-300);
+      padding: 7px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .period-tab.active { background: var(--scarlet-600); color: var(--white); }
+
+    .mode-bar {
+      background: var(--slate-100); padding: 8px 16px; border-bottom: 1px solid var(--slate-200);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .mode-bar.hidden { display: none; }
+    .mode-switch { display: flex; background: var(--slate-200); padding: 3px; border-radius: 9px; }
+    .mode-btn {
+      border: none; background: transparent; color: var(--slate-700);
+      padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--navy-900); color: var(--white); }
+    .date-input {
+      font-size: 12px; font-weight: 600; border: 1px solid var(--slate-300);
+      border-radius: 7px; padding: 5px 7px; background: var(--white); color: var(--navy-900);
+    }
+
+    main { flex: 1; padding: 14px 16px 80px; overflow-y: auto; }
+
+    .att-banner {
+      background: var(--navy-900); color: var(--white); border-radius: 12px;
+      padding: 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .att-banner-label { font-size: 10px; text-transform: uppercase; color: var(--slate-300); letter-spacing: 0.5px; font-weight: 700; }
+    .att-banner-stats { font-size: 12px; font-weight: 800; margin-top: 2px; }
+    .text-green { color: #34D399; }
+    .text-amber { color: #FBBF24; }
+    .text-red { color: #F87171; }
+
+    .student-card {
+      background: var(--white); border: 1px solid var(--slate-200); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .student-info { flex: 1; min-width: 0; cursor: pointer; }
+    .student-name { font-size: 14px; font-weight: 700; color: var(--navy-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .student-name:hover { color: var(--scarlet-600); }
+    .student-meta { display: flex; align-items: center; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+    .pill-pos { background: var(--emerald-50); color: var(--emerald-700); font-size: 10px; font-weight: 700; padding: 2px 5px; border-radius: 5px; }
+    .pill-neg { background: var(--scarlet-50); color: var(--scarlet-600); font-size: 10px; font-weight: 700; padding: 2px 5px; border-radius: 5px; }
+    .pill-att-warn { background: var(--amber-50); color: var(--amber-700); font-size: 10px; font-weight: 700; padding: 2px 5px; border-radius: 5px; }
+    .hint-text { font-size: 10px; color: var(--slate-500); }
+
+    .att-btn {
+      width: 52px; height: 42px; border-radius: 10px; font-weight: 900; font-size: 13px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; border: 1px solid; flex-shrink: 0;
+    }
+    .att-btn span.sub { font-size: 9px; font-weight: 700; margin-top: 1px; }
+    .att-P { background: var(--emerald-50); color: var(--emerald-700); border-color: #6EE7B7; }
+    .att-L { background: var(--amber-50); color: var(--amber-700); border-color: #FCD34D; }
+    .att-A, .att-A1, .att-A2 { background: var(--scarlet-50); color: var(--scarlet-600); border-color: #FCA5A5; }
+    .att-E { background: var(--blue-50); color: var(--blue-700); border-color: #93C5FD; }
+
+    .pts-group { display: flex; gap: 5px; flex-shrink: 0; }
+    .pts-btn-pos {
+      height: 42px; padding: 0 9px; border-radius: 10px; border: none;
+      background: var(--navy-900); color: var(--white); font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .pts-btn-neg {
+      height: 42px; padding: 0 9px; border-radius: 10px; border: none;
+      background: var(--scarlet-600); color: var(--white); font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+
+    .grade-tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--slate-200);
+    }
+    .grade-tab {
+      border: none; background: var(--slate-100); color: var(--slate-700);
+      padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .grade-tab.active { background: var(--navy-900); color: var(--white); }
+
+    .act-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .act-card {
+      min-width: 145px; background: var(--navy-900); color: var(--white);
+      padding: 9px 11px; border-radius: 10px; cursor: pointer; flex-shrink: 0;
+    }
+    .act-card-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .act-card-date { font-size: 10px; color: var(--slate-300); margin-top: 3px; }
+    .act-card-badge {
+      display: inline-block; font-size: 9px; font-weight: 800; text-transform: uppercase;
+      background: rgba(255,255,255,0.14); color: #F8FAFC; padding: 2px 5px; border-radius: 4px; margin-top: 4px;
+    }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--slate-200); border-radius: 11px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: var(--slate-100); color: var(--navy-900); font-weight: 800; padding: 9px 7px; border-bottom: 1px solid var(--slate-200); }
+    td { padding: 7px 7px; border-bottom: 1px solid var(--slate-100); }
+    .sticky-col {
+      position: sticky; left: 0; background: var(--white); z-index: 5; border-right: 1px solid var(--slate-100);
+      font-weight: 700; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    th.sticky-col { background: var(--slate-100); z-index: 6; }
+
+    .grade-input {
+      width: 52px; text-align: center; padding: 6px 4px; border: 1px solid var(--slate-300);
+      border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--navy-900);
+    }
+    .grade-input.low { color: var(--scarlet-600); border-color: #FCA5A5; background: var(--scarlet-50); }
+
+    .quiz-cell-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .quiz-conv-tag { font-size: 10px; font-weight: 800; color: var(--blue-700); }
+    .quiz-conv-tag.low { color: var(--scarlet-600); }
+
+    .rubric-cell-btn {
+      padding: 5px 8px; border-radius: 7px; border: 1px solid var(--slate-300);
+      background: var(--slate-50); color: var(--navy-900); font-size: 11px; font-weight: 800; cursor: pointer;
+      min-width: 54px;
+    }
+    .rubric-cell-btn.graded-pass { background: var(--emerald-50); color: var(--emerald-700); border-color: #6EE7B7; }
+    .rubric-cell-btn.graded-fail { background: var(--scarlet-50); color: var(--scarlet-600); border-color: #FCA5A5; }
+
+    .badge-grade { display: inline-block; padding: 3px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; }
+    .badge-pass { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid #A7F3D0; }
+    .badge-fail { background: var(--scarlet-50); color: var(--scarlet-600); border: 1px solid #FECACA; }
+    .badge-na { background: var(--slate-100); color: var(--slate-500); }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(9, 17, 36, 0.72); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--white); width: 100%; max-width: 440px; border-radius: 16px;
+      overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.28); max-height: 92vh; display: flex; flex-direction: column;
+    }
+    .modal-header {
+      background: var(--navy-900); color: var(--white); padding: 13px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-title { font-size: 14px; font-weight: 800; }
+    .modal-close { background: none; border: none; color: var(--slate-300); font-size: 22px; cursor: pointer; line-height: 1; }
+    .modal-body { padding: 16px; overflow-y: auto; font-size: 13px; }
+
+    .gadget-list-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px; margin-bottom: 10px; border-radius: 14px; border: 1px solid var(--slate-200);
+      background: var(--slate-50); cursor: pointer; text-align: left; transition: all 0.15s ease;
+    }
+    .gadget-list-item:hover { border-color: var(--navy-900); background: var(--white); transform: translateY(-1px); }
+    .gadget-icon {
+      width: 44px; height: 44px; border-radius: 12px; background: var(--navy-900); color: var(--white);
+      display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+    }
+    .gadget-back-btn {
+      background: var(--slate-100); border: 1px solid var(--slate-300); color: var(--navy-900);
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; margin-bottom: 12px;
+    }
+
+    .wheel-wrap { position: relative; width: 250px; height: 250px; margin: 10px auto 14px; display: flex; align-items: center; justify-content: center; }
+    .wheel-pointer {
+      position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent;
+      border-top: 24px solid var(--scarlet-600); z-index: 5; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+    .wheel-canvas { width: 250px; height: 250px; border-radius: 50%; border: 4px solid var(--navy-900); box-shadow: 0 8px 20px rgba(15,23,42,0.18); }
+
+    .group-card {
+      background: var(--white); border: 1px solid var(--slate-200); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .group-card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; font-size: 13px; color: var(--navy-900); margin-bottom: 6px;
+      padding-bottom: 5px; border-bottom: 1px solid var(--slate-100);
+    }
+    .group-members { font-size: 13px; line-height: 1.65; color: var(--slate-700); }
+
+    .score-card {
+      background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 14px;
+      padding: 14px; text-align: center;
+    }
+    .score-num { font-size: 34px; font-weight: 900; color: var(--navy-900); margin: 6px 0; }
+
+    .waze-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    .waze-card {
+      padding: 14px 10px; border-radius: 14px; border: 2px solid; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; font-weight: 800; font-size: 12px;
+    }
+    .waze-pos { border-color: #CBD5E1; background: var(--slate-50); color: var(--navy-900); }
+    .waze-pos:hover { background: var(--navy-900); color: var(--white); border-color: var(--navy-900); }
+    .waze-neg { border-color: #FECACA; background: var(--scarlet-50); color: var(--scarlet-700); }
+    .waze-neg:hover { background: var(--scarlet-600); color: var(--white); border-color: var(--scarlet-600); }
+    .waze-amber { border-color: #FCD34D; background: var(--amber-50); color: var(--amber-700); }
+    .waze-amber:hover { background: var(--amber-700); color: var(--white); border-color: var(--amber-700); }
+    .waze-blue { border-color: #93C5FD; background: var(--blue-50); color: var(--blue-700); }
+    .waze-blue:hover { background: var(--blue-700); color: var(--white); border-color: var(--blue-700); }
+    .waze-green { border-color: #6EE7B7; background: var(--emerald-50); color: var(--emerald-700); }
+    .waze-green:hover { background: var(--emerald-700); color: var(--white); border-color: var(--emerald-700); }
+
+    .field-group { margin-bottom: 12px; }
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--navy-900); margin-bottom: 5px; }
+    .text-input, textarea, select.text-input {
+      width: 100%; border: 1px solid var(--slate-300); border-radius: 10px; padding: 9px 11px; font-size: 13px; font-family: inherit;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .box-muted { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--navy-900); color: var(--white); font-size: 12px; font-weight: 700;
+      padding: 9px 16px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 60;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 44 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="4" width="27" height="17" rx="3" fill="#1E3A8A" stroke="#93C5FD" stroke-width="1.3" />
+              <line x1="7.5" y1="9.5" x2="21.5" y2="9.5" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round" />
+              <line x1="7.5" y1="13.5" x2="17.5" y2="13.5" stroke="#FCA5A5" stroke-width="1.5" stroke-linecap="round" />
+              <circle cx="25.5" cy="15.5" r="2.2" fill="#FBBF24" />
+              <line x1="33" y1="12" x2="33" y2="15.5" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="33" cy="11" r="1.8" fill="#EF4444" />
+              <rect x="24.5" y="15.5" width="17" height="14" rx="5.5" fill="url(#botGrad)" stroke="#FFFFFF" stroke-width="1.2" />
+              <rect x="27.2" y="19.5" width="11.6" height="5.2" rx="2.4" fill="#091124" />
+              <circle cx="30.5" cy="22.1" r="1.5" fill="#34D399" />
+              <circle cx="35.5" cy="22.1" r="1.5" fill="#34D399" />
+              <path d="M27 32.5C27.5 30.4 29.8 29.5 33 29.5C36.2 29.5 38.5 30.4 39 32.5" stroke="#DC2626" stroke-width="2" stroke-linecap="round" />
+              <defs>
+                <linearGradient id="botGrad" x1="24.5" y1="15.5" x2="41.5" y2="29.5" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F8FAFC" />
+                  <stop offset="100%" stop-color="#CBD5E1" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Aula<span>Bud</span></div>
+            <div id="brandSub" class="brand-sub">Panel Docente • Offline</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" onclick="toggleLanguage()" id="langBtn" class="icon-btn" title="Idioma / Language">🌐 EN</button>
+          <button type="button" onclick="openGadgetsModal()" id="gadgetsBtn" class="icon-btn" title="Gadgets">🎲</button>
+          <button type="button" onclick="openConfigModal()" class="icon-btn" title="Configuración">⚙️</button>
+          <button type="button" onclick="openBackupModal()" class="icon-btn" title="Respaldo">💾</button>
+        </div>
+      </div>
+
+      <div class="course-bar">
+        <select id="courseSelector" onchange="selectCourse(this.value)" class="course-select"></select>
+        <button type="button" onclick="openCourseModal('edit')" id="editCourseBtn" class="icon-btn" title="Editar curso">✏️</button>
+        <button type="button" onclick="openCourseModal('new')" id="newCourseBtn" class="btn-scarlet">+ Curso</button>
+      </div>
+
+      <div class="period-tabs">
+        <button type="button" onclick="setPeriod(1)" id="tab-p1" class="period-tab">Período 1</button>
+        <button type="button" onclick="setPeriod(2)" id="tab-p2" class="period-tab">Período 2</button>
+        <button type="button" onclick="setPeriod(3)" id="tab-p3" class="period-tab">Período 3</button>
+        <button type="button" onclick="setPeriod(0)" id="tab-p0" class="period-tab">Anual</button>
+      </div>
+    </header>
+
+    <div id="modeBar" class="mode-bar">
+      <div class="mode-switch">
+        <button type="button" onclick="setViewMode('class')" id="btn-mode-class" class="mode-btn">📋 Salón</button>
+        <button type="button" onclick="setViewMode('grades')" id="btn-mode-grades" class="mode-btn">📊 Notas</button>
+      </div>
+      <div id="datePickerContainer">
+        <input type="date" id="sessionDate" onchange="renderMain()" class="date-input" />
+      </div>
+    </div>
+
+    <main id="mainContent"></main>
+
+    <div id="modalOverlay" class="modal-overlay" onclick="if(event.target===this) closeModal()">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 id="modalTitle" class="modal-title">Título</h3>
+          <button type="button" onclick="closeModal()" class="modal-close">&times;</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'aulabud_v2_data';
+let memoryFallback = null;
+
+// Estado persistente en memoria para gadgets
+let timerInterval = null;
+let timerMode = 'countdown';
+let countdownRemaining = 300;
+let stopwatchElapsed = 0;
+let wheelAngle = 0;
+let wheelSpinning = false;
+let pickedStudentIds = new Set();
+let teamScores = { A: 0, B: 0 };
+
+const I18N = {
+  es: {
+    brandSub: 'AulaBud • Panel Offline',
+    noCoursesOption: 'Sin cursos creados',
+    newCourse: '+ Curso',
+    p1: 'Período 1', p2: 'Período 2', p3: 'Período 3', p0: 'Anual',
+    modeClass: '📋 Salón', modeGrades: '📊 Notas',
+    emptyAppTitle: 'AulaBud está lista y en ceros',
+    emptyAppSub: 'Crea tu primer curso para empezar o restaura una copia de seguridad.',
+    restoreBackupBtn: '💾 Restaurar Respaldo',
+    emptyCourseTitle: 'Este curso aún no tiene estudiantes',
+    emptyCourseSub: 'Sube un archivo CSV/TXT, pega tu lista desde Excel o agrégala manualmente.',
+    addStudentsBtn: '+ Agregar Estudiantes',
+    uploadRosterBtn: '📂 Subir lista (.csv / .txt)',
+    rosterLoadedToast: 'Lista cargada',
+    rosterEmptyToast: 'No se encontraron nombres en el archivo',
+    needCourseFirstToast: 'Primero crea un curso',
+    attBannerLabel: 'Asistencia del día',
+    blockLabel: 'Bloque',
+    present: 'Pres.', lateShort: 'Ret.', absent: 'Fallas', allPresent: '✓ Todos Pres.',
+    allPresentToast: 'Todos marcados como Presentes (P)',
+    viewProfile: 'Ver ficha',
+    att_P: 'Pres.', att_L: '≤10m', att_A1: '1h', att_A2: '2h', att_A: '1h', att_E: 'Excusa',
+    attModalTitle: 'Asistencia',
+    attModalHint: 'Selecciona el estado de asistencia de hoy:',
+    attOpt_P_title: 'Presente (P)', attOpt_P_sub: 'Asistió a toda la clase (0.0)',
+    attOpt_L_title: 'Retardo leve (L)', attOpt_L_sub: 'Máx. 10 min tarde (-0.1 nota)',
+    attOpt_A1_title: 'Falla 1 hora (A1)', attOpt_A1_sub: 'Llegó >10 min tarde (-0.1 nota)',
+    attOpt_A2_title: 'Falla 2 horas (A2)', attOpt_A2_sub: 'No asistió a clase (-0.2 nota)',
+    attOpt_A_title: 'Falla 1 hora (A)', attOpt_A_sub: 'No asistió a clase (-0.1 nota)',
+    attOpt_E_title: 'Excusa (E)', attOpt_E_sub: 'Justificada • Sin descuento (0.0)',
+    wazePosTitle: '➕ Puntos Positivos', wazeNegTitle: '➖ Puntos Negativos',
+    wazeHint: 'Toca el motivo para registrar al instante (+0.1 / -0.1 en Trabajo en Clase):',
+    reason_part: 'Participación', reason_lead: 'Liderazgo', reason_collab: 'Colaboración', reason_vol: 'Voluntario',
+    reason_phone: 'Uso del celular', reason_uniform: 'Uniforme', reason_talk: 'Interrupción', reason_indisc: 'Indisciplina',
+    profileTitle: 'Ficha', finalGrade: 'Definitiva', attendance: 'Asistencia', netPoints: 'Puntos Netos',
+    sedSummaryTitle: 'Registro SED & Descuentos',
+    unexcusedHrs: 'Horas falla injustificada', excusedHrs: 'Horas con excusa (E)',
+    lateCountLabel: 'Retardos leves (L)', attPenaltyLabel: 'Descuento asistencia en final',
+    cwBonusLabel: 'Ajuste puntos en Trabajo en Clase',
+    pointsHistory: 'Historial de Puntos', noPoints: 'Sin puntos registrados en este período.',
+    tabClass: 'Clase', tabProject: 'Proyecto', tabAtt: 'Actitud.', tabSummary: 'Definitiva',
+    simpleGradesTitle: 'Notas (Promedio Simple)', classworkTitle: 'Actividades de Clase',
+    activitiesCount: 'actividad(es)', newActivity: '+ Nueva Actividad',
+    noActivities: 'Aún no hay actividades creadas.', createFirstAct: 'Crear primera actividad',
+    noDate: 'Sin fecha', studentCol: 'Estudiante', avgCol: 'Prom.', ptsCol: 'Pts',
+    cwRuleNote: 'Cada punto neto suma o resta ±0.1 directamente a la nota de Trabajo en Clase.',
+    editActTitle: 'Editar Actividad', newActTitle: 'Nueva Actividad de Clase',
+    actNameLabel: 'Nombre de la actividad', actNamePh: 'Ej. Quiz 1, Taller Reading...',
+    dateLabel: 'Fecha', deleteBtn: 'Eliminar', saveActBtn: 'Guardar Actividad',
+    evalTypeLabel: 'Método de calificación',
+    evalDirect: 'Nota directa (0.0 a 5.0)',
+    evalRubric: 'Rúbrica (5 descriptores)',
+    evalQuiz: 'Cuestionario / Puntaje (conversión a 5.0)',
+    maxPointsLabel: 'Puntaje máximo del cuestionario',
+    rubricCriteriaLabel: 'Criterios y porcentajes (%)',
+    badgeDirect: 'Directa', badgeRubric: 'Rúbrica', badgeQuiz: 'Quiz',
+    gradeActionBtn: 'Evaluar',
+    actNameReq: 'Escribe un nombre para la actividad', actSaved: 'Actividad guardada', actDeleted: 'Actividad eliminada',
+    projFinalTitle: 'Proyecto Final', projModeBtn: '⚙️ Configurar Evaluación',
+    projModeTitle: 'Configurar Evaluación de Proyecto',
+    rubricApplied: '✓ Evaluado con rúbrica', noRubric: 'Sin rúbrica aplicada',
+    quizModeLabel: 'Cuestionario sobre', ptsShort: 'pts',
+    rubricBtn: 'Rúbrica', rubricModalTitle: 'Rúbrica',
+    lv_exc: 'Excelente', lv_vgood: 'Muy Bien', lv_good: 'Bien', lv_imp: 'Necesita Mejorar', lv_poor: 'Pobre',
+    doneBtn: 'Listo',
+    criterionPh: 'Criterio', newCriterionPh: 'Nuevo criterio', addCriterionBtn: '+ Criterio',
+    minOneCriterion: 'Agrega al menos un criterio',
+    attDesc: 'Actitudinal',
+    defCol: 'Def.', classCol: 'Clase', projCol: 'Proy.', attCol: 'Act.',
+    sedHrsCol: 'Fallas(h)', excHrsCol: 'Exc(h)', penCol: 'Desc.',
+    annualTitle: 'Consolidado Anual', annualSub: 'Promedio de períodos evaluados y total horas SED', finalCol: 'Final',
+    editCourseTitle: 'Editar Curso y Estudiantes', newCourseTitle: 'Crear Nuevo Curso',
+    courseNameLabel: 'Nombre del curso', courseNamePh: 'Ej. 9°A - Inglés',
+    courseHoursLabel: 'Intensidad horaria por sesión',
+    hours1Opt: '1 hora por clase (P, L, A, E)',
+    hours2Opt: '2 horas por clase (P, L, A1, A2, E)',
+    studentsListLabel: 'Lista de estudiantes (uno por línea)', studentsListPh: 'Sube un archivo CSV/TXT o pega tu lista desde Excel...',
+    deleteCourseBtn: 'Eliminar Curso', saveCourseBtn: 'Guardar Curso',
+    courseNameReq: 'Escribe el nombre del curso', courseSaved: 'Curso guardado', courseDeleted: 'Curso eliminado',
+    cfgTitle: 'Configuración de Evaluación', gradingModeLabel: 'Modo de calificación',
+    modeStructured: 'Estructurado (Clase + Proyecto + Actitudinal)', modeSimple: 'Promedio Simple (Solo actividades)',
+    compWeightsLabel: 'Porcentajes de Componentes (%)',
+    ptsRuleLabel: 'Regla de Puntos en Trabajo en Clase',
+    ptsStepLabel: 'Cada cuántos pts', ptsDeltaLabel: 'Ajuste en Clase',
+    attPenaltyRuleTitle: 'Descuento Directo por Asistencia en Definitiva',
+    latePenLabel: 'Descuento por retardo (L)', hourPenLabel: 'Descuento por hora de falla',
+    saveCfgBtn: 'Guardar Ajustes', cfgSaved: 'Configuración guardada',
+    gadgetsTitle: '🎲 Gadgets de Aula',
+    backToGadgets: '← Gadgets',
+    gadgetWheelName: 'Ruleta de Selección', gadgetWheelDesc: 'Elige un estudiante al azar con ruleta animada.',
+    gadgetTimerName: 'Temporizador y Cronómetro', gadgetTimerDesc: 'Cuenta regresiva manual o cronómetro de clase.',
+    gadgetGroupsName: 'Generador de Grupos', gadgetGroupsDesc: 'Tarjetas amplias para grupos de 35+ alumnos.',
+    gadgetScoreName: 'Marcador de Equipos', gadgetScoreDesc: 'Puntaje rápido para dinámicas, retos o debates.',
+    whoParticipates: '¿Quién participa?',
+    spinWheelBtn: '🎯 Girar Ruleta', resetWheelPool: 'Reiniciar lista', excludePickedLabel: 'No repetir ya elegidos',
+    countdownTab: 'Cuenta regresiva', stopwatchTab: 'Cronómetro',
+    minutesLabel: 'Min', secondsLabel: 'Seg', applyTimeBtn: 'Aplicar',
+    startBtn: 'Iniciar', pauseBtn: 'Pausar', resetBtn: 'Reiniciar', timesUp: '⏰ ¡Tiempo terminado!',
+    groupBySize: 'Por tamaño', groupByCount: 'N° grupos', generateBtn: 'Generar', copyGroupsBtn: 'Copiar grupos',
+    groupsCopied: 'Grupos copiados', groupWord: 'Grupo', studentsWord: 'est.',
+    teamA: 'Equipo A', teamB: 'Equipo B', resetScoresBtn: 'Reiniciar marcador',
+    backupTitle: '💾 Respaldo y Exportación',
+    csvTitle: 'Exportar Planilla del Curso (Excel / CSV)', csvSub: 'Descarga notas de los 3 períodos, nota anual y reporte de horas SED.',
+    downloadCsvBtn: 'Descargar CSV',
+    jsonTitle: 'Copia de Seguridad de AulaBud (.JSON)', jsonSub: 'Guarda todos tus cursos, notas y asistencia.',
+    exportJsonBtn: 'Exportar JSON', importJsonBtn: 'Importar JSON',
+    backupRestored: 'Respaldo restaurado', invalidFile: 'Archivo inválido'
+  },
+  en: {
+    brandSub: 'AulaBud • Offline Hub',
+    noCoursesOption: 'No courses yet',
+    newCourse: '+ Course',
+    p1: 'Term 1', p2: 'Term 2', p3: 'Term 3', p0: 'Annual',
+    modeClass: '📋 Class', modeGrades: '📊 Grades',
+    emptyAppTitle: 'AulaBud is clean and ready',
+    emptyAppSub: 'Create your first course to start or restore a backup file.',
+    restoreBackupBtn: '💾 Restore Backup',
+    emptyCourseTitle: 'No students in this course yet',
+    emptyCourseSub: 'Upload a CSV/TXT roster, paste from Excel, or add students manually.',
+    addStudentsBtn: '+ Add Students',
+    uploadRosterBtn: '📂 Upload list (.csv / .txt)',
+    rosterLoadedToast: 'Roster loaded',
+    rosterEmptyToast: 'No student names found in file',
+    needCourseFirstToast: 'Create a course first',
+    attBannerLabel: 'Daily Attendance',
+    blockLabel: 'Block',
+    present: 'Pres.', lateShort: 'Late', absent: 'Absent', allPresent: '✓ All Present',
+    allPresentToast: 'All marked as Present (P)',
+    viewProfile: 'View profile',
+    att_P: 'Pres.', att_L: '≤10m', att_A1: '1h', att_A2: '2h', att_A: '1h', att_E: 'Excused',
+    attModalTitle: 'Attendance',
+    attModalHint: 'Select today’s attendance status:',
+    attOpt_P_title: 'Present (P)', attOpt_P_sub: 'Attended full class (0.0)',
+    attOpt_L_title: 'Minor Late (L)', attOpt_L_sub: 'Up to 10 min late (-0.1 grade)',
+    attOpt_A1_title: '1-Hour Absence (A1)', attOpt_A1_sub: 'Arrived >10 min late (-0.1 grade)',
+    attOpt_A2_title: '2-Hour Absence (A2)', attOpt_A2_sub: 'Missed full class (-0.2 grade)',
+    attOpt_A_title: '1-Hour Absence (A)', attOpt_A_sub: 'Missed class (-0.1 grade)',
+    attOpt_E_title: 'Excused (E)', attOpt_E_sub: 'Justified • No penalty (0.0)',
+    wazePosTitle: '➕ Positive Points', wazeNegTitle: '➖ Negative Points',
+    wazeHint: 'Tap a reason to log immediately (+0.1 / -0.1 on Classwork):',
+    reason_part: 'Participation', reason_lead: 'Leadership', reason_collab: 'Collaboration', reason_vol: 'Volunteer',
+    reason_phone: 'Phone use', reason_uniform: 'Uniform', reason_talk: 'Disruption', reason_indisc: 'Indiscipline',
+    profileTitle: 'Profile', finalGrade: 'Final Grade', attendance: 'Attendance', netPoints: 'Net Points',
+    sedSummaryTitle: 'SED Platform Log & Penalties',
+    unexcusedHrs: 'Unexcused absence hours', excusedHrs: 'Excused hours (E)',
+    lateCountLabel: 'Minor lates (L)', attPenaltyLabel: 'Attendance deduction on final',
+    cwBonusLabel: 'Points adjustment on Classwork',
+    pointsHistory: 'Points History', noPoints: 'No points logged this term.',
+    tabClass: 'Classwork', tabProject: 'Project', tabAtt: 'Attitud.', tabSummary: 'Final',
+    simpleGradesTitle: 'Grades (Simple Average)', classworkTitle: 'Classwork Activities',
+    activitiesCount: 'activity(ies)', newActivity: '+ New Activity',
+    noActivities: 'No activities created yet.', createFirstAct: 'Create first activity',
+    noDate: 'No date', studentCol: 'Student', avgCol: 'Avg.', ptsCol: 'Pts',
+    cwRuleNote: 'Each net point adds or subtracts ±0.1 directly on the Classwork grade.',
+    editActTitle: 'Edit Activity', newActTitle: 'New Classwork Activity',
+    actNameLabel: 'Activity name', actNamePh: 'e.g. Quiz 1, Reading Workshop...',
+    dateLabel: 'Date', deleteBtn: 'Delete', saveActBtn: 'Save Activity',
+    evalTypeLabel: 'Grading method',
+    evalDirect: 'Direct grade (0.0 to 5.0)',
+    evalRubric: 'Rubric (5 descriptors)',
+    evalQuiz: 'Quiz / Points (converted to 5.0)',
+    maxPointsLabel: 'Maximum quiz points',
+    rubricCriteriaLabel: 'Criteria and weights (%)',
+    badgeDirect: 'Direct', badgeRubric: 'Rubric', badgeQuiz: 'Quiz',
+    gradeActionBtn: 'Grade',
+    actNameReq: 'Enter an activity name', actSaved: 'Activity saved', actDeleted: 'Activity deleted',
+    projFinalTitle: 'Final Project', projModeBtn: '⚙️ Grading Setup',
+    projModeTitle: 'Project Grading Setup',
+    rubricApplied: '✓ Graded with rubric', noRubric: 'No rubric applied',
+    quizModeLabel: 'Quiz out of', ptsShort: 'pts',
+    rubricBtn: 'Rubric', rubricModalTitle: 'Rubric',
+    lv_exc: 'Excellent', lv_vgood: 'Very Good', lv_good: 'Good', lv_imp: 'Needs Improvement', lv_poor: 'Poor',
+    doneBtn: 'Done',
+    criterionPh: 'Criterion', newCriterionPh: 'New criterion', addCriterionBtn: '+ Criterion',
+    minOneCriterion: 'Add at least one criterion',
+    attDesc: 'Attitudinal',
+    defCol: 'Final', classCol: 'Class', projCol: 'Proj.', attCol: 'Att.',
+    sedHrsCol: 'Abs(h)', excHrsCol: 'Exc(h)', penCol: 'Ded.',
+    annualTitle: 'Annual Summary', annualSub: 'Average of graded terms & total SED hours', finalCol: 'Final',
+    editCourseTitle: 'Edit Course & Students', newCourseTitle: 'Create New Course',
+    courseNameLabel: 'Course name', courseNamePh: 'e.g. 9th Grade - English',
+    courseHoursLabel: 'Class duration per session',
+    hours1Opt: '1 hour per class (P, L, A, E)',
+    hours2Opt: '2 hours per class (P, L, A1, A2, E)',
+    studentsListLabel: 'Student roster (one per line)', studentsListPh: 'Upload a CSV/TXT file or paste from Excel...',
+    deleteCourseBtn: 'Delete Course', saveCourseBtn: 'Save Course',
+    courseNameReq: 'Enter a course name', courseSaved: 'Course saved', courseDeleted: 'Course deleted',
+    cfgTitle: 'Grading Settings', gradingModeLabel: 'Grading mode',
+    modeStructured: 'Structured (Classwork + Project + Attitudinal)', modeSimple: 'Simple Average (Activities only)',
+    compWeightsLabel: 'Component Weights (%)',
+    ptsRuleLabel: 'Points Rule on Classwork Grade',
+    ptsStepLabel: 'Points per step', ptsDeltaLabel: 'Classwork delta',
+    attPenaltyRuleTitle: 'Direct Attendance Deduction on Final Grade',
+    latePenLabel: 'Deduction per late (L)', hourPenLabel: 'Deduction per absence hour',
+    saveCfgBtn: 'Save Settings', cfgSaved: 'Settings saved',
+    gadgetsTitle: '🎲 Classroom Gadgets',
+    backToGadgets: '← Gadgets',
+    gadgetWheelName: 'Picker Wheel', gadgetWheelDesc: 'Pick a random student with an animated wheel.',
+    gadgetTimerName: 'Timer & Stopwatch', gadgetTimerDesc: 'Manual countdown or class stopwatch.',
+    gadgetGroupsName: 'Group Generator', gadgetGroupsDesc: 'Spacious cards for 35+ student rosters.',
+    gadgetScoreName: 'Team Scoreboard', gadgetScoreDesc: 'Quick points for games, drills, or debates.',
+    whoParticipates: 'Who goes next?',
+    spinWheelBtn: '🎯 Spin Wheel', resetWheelPool: 'Reset pool', excludePickedLabel: 'Exclude already picked',
+    countdownTab: 'Countdown', stopwatchTab: 'Stopwatch',
+    minutesLabel: 'Min', secondsLabel: 'Sec', applyTimeBtn: 'Apply',
+    startBtn: 'Start', pauseBtn: 'Pause', resetBtn: 'Reset', timesUp: '⏰ Time is up!',
+    groupBySize: 'By size', groupByCount: '# groups', generateBtn: 'Generate', copyGroupsBtn: 'Copy groups',
+    groupsCopied: 'Groups copied', groupWord: 'Group', studentsWord: 'std.',
+    teamA: 'Team A', teamB: 'Team B', resetScoresBtn: 'Reset scores',
+    backupTitle: '💾 Backup & Export',
+    csvTitle: 'Export Course Gradebook (Excel / CSV)', csvSub: 'Download grades for all 3 terms, annual score, and SED hours.',
+    downloadCsvBtn: 'Download CSV',
+    jsonTitle: 'AulaBud Full Backup (.JSON)', jsonSub: 'Save all your courses, grades, and attendance.',
+    exportJsonBtn: 'Export JSON', importJsonBtn: 'Import JSON',
+    backupRestored: 'Backup restored', invalidFile: 'Invalid file'
+  }
+};
+
+function t(key) {
+  const lang = appState.lang || 'es';
+  return (I18N[lang] && I18N[lang][key]) || I18N.es[key] || key;
+}
+
+function toggleLanguage() {
+  appState.lang = (appState.lang === 'en') ? 'es' : 'en';
+  saveState(); initUI();
+  showToast(appState.lang === 'en' ? 'Language: English' : 'Idioma: Español');
+}
+
+function safeGetItem(key) { try { return localStorage.getItem(key); } catch (e) { return memoryFallback; } }
+function safeSetItem(key, val) { memoryFallback = val; try { localStorage.setItem(key, val); } catch (e) {} }
+
+const POS_REASONS = [
+  { id: 'part', key: 'reason_part', icon: '🙋‍♂️', pts: 1 },
+  { id: 'lead', key: 'reason_lead', icon: '👑', pts: 1 },
+  { id: 'collab', key: 'reason_collab', icon: '🤝', pts: 1 },
+  { id: 'vol', key: 'reason_vol', icon: '✋', pts: 1 }
+];
+
+const NEG_REASONS = [
+  { id: 'phone', key: 'reason_phone', icon: '📱', pts: -1 },
+  { id: 'uniform', key: 'reason_uniform', icon: '👔', pts: -1 },
+  { id: 'talk', key: 'reason_talk', icon: '🗣️', pts: -1 },
+  { id: 'indisc', key: 'reason_indisc', icon: '⚠️', pts: -1 }
+];
+
+const DEFAULT_RUBRIC = [
+  { id: 'c1', name: 'Dominio del tema / Content Mastery', weight: 40 },
+  { id: 'c2', name: 'Claridad y pronunciación / Clarity', weight: 30 },
+  { id: 'c3', name: 'Creatividad / Creativity', weight: 30 }
+];
+
+const RUBRIC_LEVELS = [
+  { key: 'lv_exc', score: 5.0 },
+  { key: 'lv_vgood', score: 4.3 },
+  { key: 'lv_good', score: 3.5 },
+  { key: 'lv_imp', score: 2.5 },
+  { key: 'lv_poor', score: 1.0 }
+];
+
+function createEmptyPeriod() {
+  return {
+    attendance: {},
+    pointsLog: [],
+    activities: [],
+    projectEvalType: 'rubric',
+    projectMaxPoints: 50,
+    projectRawPoints: {},
+    projectGrades: {},
+    projectRubrics: {},
+    attitudinal: { hetero: {}, auto: {}, co: {} }
+  };
+}
+
+function createEmptyCourse(id, name, classHours = 2) {
+  return {
+    id, name, classHours,
+    students: [],
+    config: {
+      mode: 'structured',
+      weights: { classwork: 50, project: 30, attitudinal: 20 },
+      attWeights: { hetero: 10, auto: 5, co: 5 },
+      rubric: JSON.parse(JSON.stringify(DEFAULT_RUBRIC)),
+      pointsRule: { enabled: true, pointsPerStep: 1, gradeDelta: 0.1 },
+      attendanceRule: { enabled: true, latePenalty: 0.05, hourAbsencePenalty: 0.1 }
+    },
+    periods: { 1: createEmptyPeriod(), 2: createEmptyPeriod(), 3: createEmptyPeriod() }
+  };
+}
+
+let appState = { lang: 'es', activeCourseId: null, activePeriod: 1, viewMode: 'class', activeGradeTab: 'classwork', courses: [] };
+
+function loadState() {
+  const saved = safeGetItem(STORAGE_KEY);
+  if (saved) {
+    try { appState = JSON.parse(saved); } catch (e) { appState.courses = []; }
+  } else {
+    appState.courses = [];
+  }
+  if (!appState.lang) appState.lang = 'es';
+  if (!Array.isArray(appState.courses)) appState.courses = [];
+  appState.courses.forEach(c => {
+    if (!c.classHours) c.classHours = 2;
+    if (!c.config) c.config = createEmptyCourse(c.id, c.name, c.classHours).config;
+    if (!c.config.attendanceRule || c.config.attendanceRule.hourAbsencePenalty === undefined) {
+      c.config.attendanceRule = { enabled: true, latePenalty: 0.05, hourAbsencePenalty: 0.1 };
+    }
+    if (!c.config.pointsRule) c.config.pointsRule = { enabled: true, pointsPerStep: 1, gradeDelta: 0.1 };
+    [1, 2, 3].forEach(pNum => {
+      if (!c.periods[pNum]) c.periods[pNum] = createEmptyPeriod();
+      const p = c.periods[pNum];
+      if (!p.projectEvalType) p.projectEvalType = 'rubric';
+      if (!p.projectMaxPoints) p.projectMaxPoints = 50;
+      if (!p.projectRawPoints) p.projectRawPoints = {};
+      (p.activities || []).forEach(act => {
+        if (!act.evalType) act.evalType = 'direct';
+        if (!act.maxPoints) act.maxPoints = 20;
+        if (!act.rubric) act.rubric = JSON.parse(JSON.stringify(DEFAULT_RUBRIC));
+        if (!act.rubricScores) act.rubricScores = {};
+        if (!act.rawPoints) act.rawPoints = {};
+      });
+    });
+  });
+  if (appState.courses.length) {
+    if (!appState.courses.find(c => c.id === appState.activeCourseId)) appState.activeCourseId = appState.courses[0].id;
+  } else {
+    appState.activeCourseId = null;
+  }
+}
+
+function saveState() { safeSetItem(STORAGE_KEY, JSON.stringify(appState)); }
+function getCourse() { return appState.courses.find(c => c.id === appState.activeCourseId) || null; }
+
+function openModal(html) {
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+function showToast(msg) {
+  const tEl = document.getElementById('toast');
+  tEl.textContent = msg;
+  tEl.classList.add('show');
+  setTimeout(() => tEl.classList.remove('show'), 2200);
+}
+
+function clampGrade(val) {
+  if (isNaN(val) || val === null || val === '') return null;
+  return Math.round(Math.max(0, Math.min(5, Number(val))) * 10) / 10;
+}
+function formatGrade(val) { return (val === null || val === undefined || isNaN(val)) ? '—' : Number(val).toFixed(1); }
+function gradeBadgeClass(val) {
+  if (val === null || val === undefined || isNaN(val)) return 'badge-na';
+  return Number(val) >= 3.0 ? 'badge-pass' : 'badge-fail';
+}
+function convertQuizPointsToGrade(pts, maxPts) {
+  if (pts === '' || pts === null || pts === undefined || isNaN(pts)) return null;
+  return clampGrade((Number(pts) / Math.max(1, Number(maxPts) || 1)) * 5);
+}
+
+function getStudentPointsSummary(course, periodNum, studentId) {
+  const logs = course.periods[periodNum].pointsLog.filter(l => l.studentId === studentId);
+  const pos = logs.filter(l => l.pts > 0).reduce((a, b) => a + b.pts, 0);
+  const neg = logs.filter(l => l.pts < 0).reduce((a, b) => a + Math.abs(b.pts), 0);
+  return { pos, neg, net: pos - neg, logs };
+}
+
+function getStudentAttendanceSummary(course, periodNum, studentId) {
+  const sessionHrs = Number(course.classHours) || 2;
+  let P = 0, L = 0, unexcusedHours = 0, excusedHours = 0, totalScheduledHours = 0;
+  Object.values(course.periods[periodNum].attendance).forEach(dayMap => {
+    const st = dayMap[studentId];
+    if (!st) return;
+    totalScheduledHours += sessionHrs;
+    if (st === 'P') P++;
+    else if (st === 'L' || st === 'T') L++;
+    else if (st === 'A1') unexcusedHours += 1;
+    else if (st === 'A2') unexcusedHours += 2;
+    else if (st === 'A') unexcusedHours += sessionHrs;
+    else if (st === 'E') excusedHours += sessionHrs;
+  });
+  const rule = course.config.attendanceRule || { enabled: true, latePenalty: 0.05, hourAbsencePenalty: 0.1 };
+  const rawPenalty = rule.enabled ? ((L * Number(rule.latePenalty)) + (unexcusedHours * Number(rule.hourAbsencePenalty))) : 0;
+  const penalty = Math.round(rawPenalty * 10) / 10;
+  const attendedHours = Math.max(0, totalScheduledHours - unexcusedHours);
+  const pct = totalScheduledHours > 0 ? Math.round((attendedHours / totalScheduledHours) * 100) : 100;
+  return { P, L, unexcusedHours, excusedHours, totalSedHours: unexcusedHours + excusedHours, penalty, pct };
+}
+
+function calculatePeriodGrades(course, periodNum, studentId) {
+  const p = course.periods[periodNum], cfg = course.config;
+  const attSummary = getStudentAttendanceSummary(course, periodNum, studentId);
+  const ptsSummary = getStudentPointsSummary(course, periodNum, studentId);
+
+  let cwSum = 0, cwCount = 0;
+  p.activities.forEach(act => {
+    const g = act.grades[studentId];
+    if (g !== undefined && g !== null && g !== '') { cwSum += Number(g); cwCount++; }
+  });
+  const cwRawAvg = cwCount > 0 ? clampGrade(cwSum / cwCount) : null;
+
+  let cwPointsDelta = 0;
+  if (cfg.pointsRule && cfg.pointsRule.enabled) {
+    const step = Math.max(1, Number(cfg.pointsRule.pointsPerStep) || 1);
+    const delta = Number(cfg.pointsRule.gradeDelta) || 0.1;
+    cwPointsDelta = Math.round(Math.trunc(ptsSummary.net / step) * delta * 10) / 10;
+  }
+  const cwAvg = cwRawAvg !== null ? clampGrade(cwRawAvg + cwPointsDelta) : null;
+
+  if (cfg.mode === 'simple') {
+    const finalSimple = cwAvg !== null ? clampGrade(cwAvg - attSummary.penalty) : null;
+    return { cwRawAvg, cwPointsDelta, cwAvg, projGrade: null, attFinal: null, attPenalty: attSummary.penalty, periodFinal: finalSimple };
+  }
+
+  const projRaw = p.projectGrades[studentId];
+  const projGrade = (projRaw !== undefined && projRaw !== null && projRaw !== '') ? clampGrade(Number(projRaw)) : null;
+  const hRaw = p.attitudinal.hetero[studentId], aRaw = p.attitudinal.auto[studentId], cRaw = p.attitudinal.co[studentId];
+  const heteroGrade = (hRaw !== undefined && hRaw !== null && hRaw !== '') ? clampGrade(Number(hRaw)) : null;
+
+  const wH = Number(cfg.attWeights.hetero) || 0, wA = Number(cfg.attWeights.auto) || 0, wC = Number(cfg.attWeights.co) || 0;
+  let attWeightedSum = 0, attWeightUsed = 0;
+  if (heteroGrade !== null) { attWeightedSum += heteroGrade * wH; attWeightUsed += wH; }
+  if (aRaw !== undefined && aRaw !== null && aRaw !== '') { attWeightedSum += clampGrade(Number(aRaw)) * wA; attWeightUsed += wA; }
+  if (cRaw !== undefined && cRaw !== null && cRaw !== '') { attWeightedSum += clampGrade(Number(cRaw)) * wC; attWeightUsed += wC; }
+  const attFinal = attWeightUsed > 0 ? clampGrade(attWeightedSum / attWeightUsed) : null;
+
+  const wCW = Number(cfg.weights.classwork) || 0, wPR = Number(cfg.weights.project) || 0, wAT = Number(cfg.weights.attitudinal) || 0;
+  let totalWeighted = 0, totalWeight = 0;
+  if (cwAvg !== null) { totalWeighted += cwAvg * wCW; totalWeight += wCW; }
+  if (projGrade !== null) { totalWeighted += projGrade * wPR; totalWeight += wPR; }
+  if (attFinal !== null) { totalWeighted += attFinal * wAT; totalWeight += wAT; }
+
+  let rawFinal = totalWeight > 0 ? (totalWeighted / totalWeight) : null;
+  if (rawFinal !== null) rawFinal = clampGrade(rawFinal - attSummary.penalty);
+
+  return { cwRawAvg, cwPointsDelta, cwAvg, projGrade, heteroGrade, attFinal, attPenalty: attSummary.penalty, periodFinal: rawFinal };
+}
+
+function initUI() {
+  document.documentElement.lang = appState.lang || 'es';
+  document.getElementById('brandSub').textContent = t('brandSub');
+  document.getElementById('langBtn').textContent = appState.lang === 'en' ? '🌐 ES' : '🌐 EN';
+  document.getElementById('newCourseBtn').textContent = t('newCourse');
+  document.getElementById('tab-p1').textContent = t('p1');
+  document.getElementById('tab-p2').textContent = t('p2');
+  document.getElementById('tab-p3').textContent = t('p3');
+  document.getElementById('tab-p0').textContent = t('p0');
+  document.getElementById('btn-mode-class').textContent = t('modeClass');
+  document.getElementById('btn-mode-grades').textContent = t('modeGrades');
+
+  const dateInput = document.getElementById('sessionDate');
+  if (!dateInput.value) dateInput.value = new Date().toISOString().split('T')[0];
+  renderCourseSelector();
+  updateHeaderTabs();
+  renderMain();
+}
+
+function renderCourseSelector() {
+  const sel = document.getElementById('courseSelector');
+  const editBtn = document.getElementById('editCourseBtn');
+  if (!appState.courses.length) {
+    sel.innerHTML = `<option value="">${t('noCoursesOption')}</option>`;
+    sel.disabled = true;
+    editBtn.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  editBtn.disabled = false;
+  sel.innerHTML = appState.courses.map(c =>
+    `<option value="${c.id}" ${c.id === appState.activeCourseId ? 'selected' : ''}>${c.name} [${c.classHours || 2}h] (${c.students.length})</option>`
+  ).join('');
+}
+
+function selectCourse(id) { appState.activeCourseId = id || null; pickedStudentIds.clear(); saveState(); renderMain(); }
+function setPeriod(p) { appState.activePeriod = p; saveState(); updateHeaderTabs(); renderMain(); }
+function setViewMode(mode) { appState.viewMode = mode; saveState(); updateHeaderTabs(); renderMain(); }
+
+function updateHeaderTabs() {
+  [1, 2, 3, 0].forEach(p => {
+    document.getElementById(`tab-p${p}`).className = appState.activePeriod === p ? 'period-tab active' : 'period-tab';
+  });
+  const modeBar = document.getElementById('modeBar');
+  if (!getCourse() || appState.activePeriod === 0) { modeBar.classList.add('hidden'); return; }
+  modeBar.classList.remove('hidden');
+  const bClass = document.getElementById('btn-mode-class'), bGrades = document.getElementById('btn-mode-grades');
+  const dateBox = document.getElementById('datePickerContainer');
+  if (appState.viewMode === 'class') { bClass.className = 'mode-btn active'; bGrades.className = 'mode-btn'; dateBox.style.display = 'block'; }
+  else { bGrades.className = 'mode-btn active'; bClass.className = 'mode-btn'; dateBox.style.display = 'none'; }
+}
+
+function renderMain() {
+  const main = document.getElementById('mainContent'), course = getCourse();
+  if (!course) {
+    main.innerHTML = `<div style="text-align:center; padding:54px 18px;">
+      <div style="font-size:40px; margin-bottom:10px;">🏫</div>
+      <h2 style="font-size:17px; font-weight:800;">${t('emptyAppTitle')}</h2>
+      <p style="font-size:12px; color:#64748B; margin:8px 0 18px;">${t('emptyAppSub')}</p>
+      <div style="display:flex; flex-direction:column; gap:8px; max-width:240px; margin:0 auto;">
+        <button type="button" onclick="openCourseModal('new')" class="btn-scarlet" style="padding:11px;">${t('newCourse')}</button>
+        <button type="button" onclick="openBackupModal()" class="btn-navy" style="padding:11px;">${t('restoreBackupBtn')}</button>
+      </div>
+    </div>`;
+    return;
+  }
+  if (!course.students.length) {
+    main.innerHTML = `<div style="text-align:center; padding:48px 16px;">
+      <div style="font-size:36px; margin-bottom:10px;">👥</div>
+      <h2 style="font-size:16px; font-weight:800;">${t('emptyCourseTitle')}</h2>
+      <p style="font-size:12px; color:#64748B; margin:6px 0 16px;">${t('emptyCourseSub')}</p>
+      <button type="button" onclick="openCourseModal('edit')" class="btn-scarlet">${t('addStudentsBtn')}</button>
+    </div>`;
+    return;
+  }
+  if (appState.activePeriod === 0) renderAnnualSummary(main, course);
+  else if (appState.viewMode === 'class') renderClassroomView(main, course);
+  else renderGradesView(main, course);
+}
+
+// ==========================================
+// SALÓN
+// ==========================================
+function renderClassroomView(container, course) {
+  const pNum = appState.activePeriod, date = document.getElementById('sessionDate').value;
+  const dayAtt = course.periods[pNum].attendance[date] || {};
+  const hrs = course.classHours || 2;
+  let presentCount = 0, lateCount = 0, absentCount = 0;
+
+  course.students.forEach(s => {
+    const st = dayAtt[s.id] || 'P';
+    if (st === 'P') presentCount++;
+    else if (st === 'L' || st === 'T') lateCount++;
+    else if (st === 'A' || st === 'A1' || st === 'A2') absentCount++;
+  });
+
+  let html = `<div class="att-banner">
+    <div>
+      <div class="att-banner-label">${t('attBannerLabel')} • ${t('blockLabel')} ${hrs}h</div>
+      <div class="att-banner-stats">
+        <span class="text-green">${presentCount} ${t('present')}</span> • 
+        <span class="text-amber">${lateCount} ${t('lateShort')}</span> • 
+        <span class="text-red">${absentCount} ${t('absent')}</span>
+      </div>
+    </div>
+    <button type="button" onclick="markAllPresent()" class="icon-btn">${t('allPresent')}</button>
+  </div>`;
+
+  const subLabelMap = { P: t('att_P'), L: t('att_L'), T: t('att_L'), A1: t('att_A1'), A2: t('att_A2'), A: t('att_A'), E: t('att_E') };
+
+  course.students.forEach((st, idx) => {
+    const rawStatus = dayAtt[st.id] || 'P';
+    const status = (rawStatus === 'T') ? 'L' : rawStatus;
+    const pts = getStudentPointsSummary(course, pNum, st.id);
+    const attSum = getStudentAttendanceSummary(course, pNum, st.id);
+
+    html += `<div class="student-card">
+      <div class="student-info" onclick="openStudentDetailModal('${st.id}')">
+        <div class="student-name">${idx + 1}. ${st.name}</div>
+        <div class="student-meta">
+          <span class="pill-pos">+${pts.pos}</span>
+          <span class="pill-neg">-${pts.neg}</span>
+          ${attSum.penalty > 0 ? `<span class="pill-att-warn">-${attSum.penalty.toFixed(1)}</span>` : ''}
+          <span class="hint-text">${t('viewProfile')}</span>
+        </div>
+      </div>
+      <button type="button" onclick="openAttendanceModal('${st.id}')" class="att-btn att-${status}">
+        <span>${status}</span><span class="sub">${subLabelMap[status] || ''}</span>
+      </button>
+      <div class="pts-group">
+        <button type="button" onclick="openWazePointsModal('${st.id}', 'pos')" class="pts-btn-pos">+ Pts</button>
+        <button type="button" onclick="openWazePointsModal('${st.id}', 'neg')" class="pts-btn-neg">- Pts</button>
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function openAttendanceModal(studentId) {
+  const course = getCourse(), st = course.students.find(s => s.id === studentId), hrs = Number(course.classHours) || 2;
+  document.getElementById('modalTitle').textContent = `${t('attModalTitle')} (${hrs}h) • ${st.name}`;
+  const options = hrs === 2 ? [
+    { code: 'P', icon: '✅', title: t('attOpt_P_title'), sub: t('attOpt_P_sub'), cls: 'waze-green' },
+    { code: 'L', icon: '⏰', title: t('attOpt_L_title'), sub: t('attOpt_L_sub'), cls: 'waze-amber' },
+    { code: 'A1', icon: '⚠️', title: t('attOpt_A1_title'), sub: t('attOpt_A1_sub'), cls: 'waze-neg' },
+    { code: 'A2', icon: '🚫', title: t('attOpt_A2_title'), sub: t('attOpt_A2_sub'), cls: 'waze-neg' },
+    { code: 'E', icon: '📄', title: t('attOpt_E_title'), sub: t('attOpt_E_sub'), cls: 'waze-blue' }
+  ] : [
+    { code: 'P', icon: '✅', title: t('attOpt_P_title'), sub: t('attOpt_P_sub'), cls: 'waze-green' },
+    { code: 'L', icon: '⏰', title: t('attOpt_L_title'), sub: t('attOpt_L_sub'), cls: 'waze-amber' },
+    { code: 'A', icon: '🚫', title: t('attOpt_A_title'), sub: t('attOpt_A_sub'), cls: 'waze-neg' },
+    { code: 'E', icon: '📄', title: t('attOpt_E_title'), sub: t('attOpt_E_sub'), cls: 'waze-blue' }
+  ];
+  let html = `<p style="font-size:12px; color:#64748B;">${t('attModalHint')}</p><div class="waze-grid">`;
+  options.forEach(opt => {
+    html += `<button type="button" onclick="setStudentAttendance('${studentId}', '${opt.code}')" class="waze-card ${opt.cls}">
+      <span style="font-size:26px;">${opt.icon}</span><span>${opt.title}</span><span style="font-size:10px; font-weight:600; opacity:0.85;">${opt.sub}</span>
+    </button>`;
+  });
+  openModal(html + `</div>`);
+}
+
+function setStudentAttendance(studentId, code) {
+  const course = getCourse(), p = course.periods[appState.activePeriod], date = document.getElementById('sessionDate').value;
+  if (!p.attendance[date]) p.attendance[date] = {};
+  course.students.forEach(s => { if (!p.attendance[date][s.id]) p.attendance[date][s.id] = 'P'; });
+  p.attendance[date][studentId] = code;
+  saveState(); closeModal(); renderMain(); showToast(`${t('attModalTitle')}: ${code}`);
+}
+
+function markAllPresent() {
+  const course = getCourse(), p = course.periods[appState.activePeriod], date = document.getElementById('sessionDate').value;
+  p.attendance[date] = {};
+  course.students.forEach(s => p.attendance[date][s.id] = 'P');
+  saveState(); renderMain(); showToast(t('allPresentToast'));
+}
+
+function openWazePointsModal(studentId, type) {
+  const st = getCourse().students.find(s => s.id === studentId), isPos = type === 'pos';
+  const items = isPos ? POS_REASONS : NEG_REASONS;
+  document.getElementById('modalTitle').textContent = `${isPos ? t('wazePosTitle') : t('wazeNegTitle')} • ${st.name}`;
+  let html = `<p style="font-size:12px; color:#64748B;">${t('wazeHint')}</p><div class="waze-grid">`;
+  items.forEach(item => {
+    html += `<button type="button" onclick="addPoint('${studentId}', '${type}', '${item.key}', '${item.icon}', ${item.pts})"
+      class="waze-card ${isPos ? 'waze-pos' : 'waze-neg'}">
+      <span style="font-size:28px;">${item.icon}</span><span>${t(item.key)}</span>
+      <span style="font-size:11px; opacity:0.8;">${item.pts > 0 ? '+0.1' : '-0.1'}</span>
+    </button>`;
+  });
+  openModal(html + `</div>`);
+}
+
+function addPoint(studentId, type, reasonKey, icon, pts) {
+  const p = getCourse().periods[appState.activePeriod], date = document.getElementById('sessionDate').value;
+  p.pointsLog.unshift({ id: 'pt_' + Date.now(), studentId, type, reasonKey, label: t(reasonKey), icon, pts, date });
+  saveState(); closeModal(); renderMain(); showToast(`${icon} ${t(reasonKey)} (${pts > 0 ? '+0.1' : '-0.1'})`);
+}
+
+function openStudentDetailModal(studentId) {
+  const course = getCourse(), pNum = appState.activePeriod, st = course.students.find(s => s.id === studentId);
+  const pts = getStudentPointsSummary(course, pNum, studentId), att = getStudentAttendanceSummary(course, pNum, studentId);
+  const grades = calculatePeriodGrades(course, pNum, studentId);
+  document.getElementById('modalTitle').textContent = `${t('profileTitle')} • ${st.name} (P${pNum})`;
+  const logsHtml = pts.logs.length ? pts.logs.map(l => {
+    const displayLabel = l.reasonKey ? t(l.reasonKey) : l.label;
+    return `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #F1F5F9; font-size:12px;">
+      <div><strong>${l.icon} ${displayLabel}</strong><div style="font-size:10px; color:#64748B;">${l.date}</div></div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <strong style="color:${l.pts > 0 ? '#047857' : '#DC2626'}">${l.pts > 0 ? '+1 (+0.1)' : '-1 (-0.1)'}</strong>
+        <button type="button" onclick="deletePointLog('${l.id}', '${studentId}')" style="border:none; background:none; color:#94A3B8; cursor:pointer;">✕</button>
+      </div>
+    </div>`;
+  }).join('') : `<p style="font-size:12px; color:#94A3B8; padding:8px 0;">${t('noPoints')}</p>`;
+  const deltaStr = grades.cwPointsDelta >= 0 ? `+${grades.cwPointsDelta.toFixed(1)}` : grades.cwPointsDelta.toFixed(1);
+  openModal(`
+    <div class="grid-3" style="text-align:center; margin-bottom:12px;">
+      <div class="box-muted" style="margin:0;"><div style="font-size:10px; color:#64748B; font-weight:700;">${t('finalGrade')} P${pNum}</div><div style="font-size:18px; font-weight:900; margin-top:2px;">${formatGrade(grades.periodFinal)}</div></div>
+      <div class="box-muted" style="margin:0;"><div style="font-size:10px; color:#64748B; font-weight:700;">${t('attendance')}</div><div style="font-size:18px; font-weight:900; margin-top:2px;">${att.pct}%</div></div>
+      <div class="box-muted" style="margin:0;"><div style="font-size:10px; color:#64748B; font-weight:700;">${t('netPoints')}</div><div style="font-size:18px; font-weight:900; margin-top:2px; color:${pts.net >= 0 ? '#047857' : '#DC2626'}">${pts.net > 0 ? '+' + pts.net : pts.net}</div><div style="font-size:9px; color:#64748B;">+${pts.pos} / -${pts.neg}</div></div>
+    </div>
+    <div class="box-muted" style="font-size:12px;">
+      <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#1E3A8A; margin-bottom:6px;">🏛️ ${t('sedSummaryTitle')}</div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span>${t('cwBonusLabel')}:</span><strong style="color:${grades.cwPointsDelta >= 0 ? '#047857' : '#DC2626'}">${deltaStr}</strong></div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span>${t('unexcusedHrs')}:</span><strong>${att.unexcusedHours} h</strong></div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span>${t('excusedHrs')}:</span><strong>${att.excusedHours} h</strong></div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span>${t('lateCountLabel')}:</span><strong>${att.L}</strong></div>
+      <div style="display:flex; justify-content:space-between; border-top:1px solid #CBD5E1; padding-top:4px; margin-top:4px; color:#DC2626;"><span>${t('attPenaltyLabel')}:</span><strong>-${att.penalty.toFixed(1)}</strong></div>
+    </div>
+    <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#64748B; margin-bottom:4px;">${t('pointsHistory')}</div>
+    <div style="max-height:170px; overflow-y:auto;">${logsHtml}</div>
+  `);
+}
+
+function deletePointLog(logId, studentId) {
+  const p = getCourse().periods[appState.activePeriod];
+  p.pointsLog = p.pointsLog.filter(l => l.id !== logId);
+  saveState(); openStudentDetailModal(studentId); renderMain();
+}
+
+// ==========================================
+// NOTAS, RÚBRICAS Y CUESTIONARIOS
+// ==========================================
+function setGradeTab(tab) { appState.activeGradeTab = tab; renderMain(); }
+
+function renderGradesView(container, course) {
+  const pNum = appState.activePeriod, cfg = course.config;
+  if (cfg.mode === 'simple') { renderClassworkTab(container, course, pNum, true); return; }
+  const tabs = [
+    { id: 'classwork', label: `${t('tabClass')} (${cfg.weights.classwork}%)` },
+    { id: 'project', label: `${t('tabProject')} (${cfg.weights.project}%)` },
+    { id: 'attitudinal', label: `${t('tabAtt')} (${cfg.weights.attitudinal}%)` },
+    { id: 'summary', label: `${t('tabSummary')} P${pNum}` }
+  ];
+  container.innerHTML = `<div class="grade-tabs">${tabs.map(tItem => `<button type="button" onclick="setGradeTab('${tItem.id}')" class="grade-tab ${appState.activeGradeTab === tItem.id ? 'active' : ''}">${tItem.label}</button>`).join('')}</div><div id="gradeSubContent"></div>`;
+  const sub = document.getElementById('gradeSubContent');
+  if (appState.activeGradeTab === 'classwork') renderClassworkTab(sub, course, pNum, false);
+  else if (appState.activeGradeTab === 'project') renderProjectTab(sub, course, pNum);
+  else if (appState.activeGradeTab === 'attitudinal') renderAttitudinalTab(sub, course, pNum);
+  else renderPeriodSummaryTab(sub, course, pNum);
+}
+
+function renderClassworkTab(container, course, pNum, isSimpleMode) {
+  const p = course.periods[pNum];
+  let html = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div><div style="font-size:14px; font-weight:800;">${isSimpleMode ? t('simpleGradesTitle') : t('classworkTitle')}</div><div style="font-size:11px; color:#64748B;">${p.activities.length} ${t('activitiesCount')}</div></div>
+    <button type="button" onclick="openActivityModal()" class="btn-scarlet">${t('newActivity')}</button>
+  </div>
+  <div class="box-muted" style="font-size:11px; color:#334155; padding:8px 10px; margin-bottom:10px;">💡 ${t('cwRuleNote')}</div>`;
+
+  if (!p.activities.length) {
+    container.innerHTML = html + `<div class="box-muted" style="text-align:center; padding:28px 14px;"><p style="font-size:12px; color:#64748B; margin-bottom:12px;">${t('noActivities')}</p><button type="button" onclick="openActivityModal()" class="btn-navy">${t('createFirstAct')}</button></div>`;
+    return;
+  }
+
+  html += `<div class="act-strip">${p.activities.map(act => {
+    const modeLabel = act.evalType === 'rubric' ? t('badgeRubric') : (act.evalType === 'quiz' ? `${t('badgeQuiz')} /${act.maxPoints}` : t('badgeDirect'));
+    return `<div class="act-card" onclick="openActivityModal('${act.id}')"><div class="act-card-title">✏️ ${act.name}</div><div class="act-card-date">${act.date || t('noDate')}</div><span class="act-card-badge">${modeLabel}</span></div>`;
+  }).join('')}</div>`;
+
+  html += `<div class="table-wrap"><table><thead><tr><th class="sticky-col" style="text-align:left;">${t('studentCol')}</th>${p.activities.map(act => {
+    const subTag = act.evalType === 'quiz' ? `<div style="font-size:9px; font-weight:700; color:#1D4ED8;">/${act.maxPoints} pts</div>` : (act.evalType === 'rubric' ? `<div style="font-size:9px; font-weight:700; color:#B45309;">${t('badgeRubric')}</div>` : '');
+    return `<th>${act.name}${subTag}</th>`;
+  }).join('')}<th>${t('ptsCol')}</th><th>${t('avgCol')}</th></tr></thead><tbody>`;
+
+  course.students.forEach(st => {
+    const { cwAvg, cwPointsDelta } = calculatePeriodGrades(course, pNum, st.id);
+    const deltaLabel = cwPointsDelta > 0 ? `+${cwPointsDelta.toFixed(1)}` : (cwPointsDelta < 0 ? cwPointsDelta.toFixed(1) : '0.0');
+    const deltaColor = cwPointsDelta > 0 ? '#047857' : (cwPointsDelta < 0 ? '#DC2626' : '#64748B');
+    html += `<tr><td class="sticky-col">${st.name}</td>${p.activities.map(act => {
+      const gradeVal = act.grades[st.id];
+      const hasGrade = gradeVal !== undefined && gradeVal !== null && gradeVal !== '';
+      const lowCls = (hasGrade && Number(gradeVal) < 3.0) ? 'low' : '';
+      if (act.evalType === 'rubric') {
+        const btnCls = !hasGrade ? '' : (Number(gradeVal) >= 3.0 ? 'graded-pass' : 'graded-fail');
+        return `<td style="text-align:center;"><button type="button" onclick="openActivityRubricModal('${act.id}', '${st.id}')" class="rubric-cell-btn ${btnCls}">${hasGrade ? Number(gradeVal).toFixed(1) : t('gradeActionBtn')}</button></td>`;
+      } else if (act.evalType === 'quiz') {
+        const rawPt = (act.rawPoints && act.rawPoints[st.id] !== undefined) ? act.rawPoints[st.id] : '';
+        return `<td style="text-align:center;"><div class="quiz-cell-wrap"><input type="number" step="0.5" min="0" max="${act.maxPoints}" placeholder="pts" value="${rawPt}" onchange="updateActivityQuizPoints('${act.id}', '${st.id}', this.value)" class="grade-input ${lowCls}" /><span class="quiz-conv-tag ${lowCls}">${hasGrade ? '→ ' + Number(gradeVal).toFixed(1) : '→ —'}</span></div></td>`;
+      } else {
+        const dispVal = hasGrade ? Number(gradeVal).toFixed(1) : '';
+        return `<td style="text-align:center;"><input type="number" step="0.1" min="0" max="5" placeholder="-" value="${dispVal}" onchange="updateActivityGrade('${act.id}', '${st.id}', this.value)" class="grade-input ${lowCls}" /></td>`;
+      }
+    }).join('')}
+    <td style="text-align:center; font-weight:800; color:${deltaColor};">${deltaLabel}</td>
+    <td style="text-align:center;"><span class="badge-grade ${gradeBadgeClass(cwAvg)}">${formatGrade(cwAvg)}</span></td></tr>`;
+  });
+  container.innerHTML = html + `</tbody></table></div>`;
+}
+
+function openActivityModal(actId = null) {
+  const p = getCourse().periods[appState.activePeriod], act = actId ? p.activities.find(a => a.id === actId) : null;
+  const evalType = act ? (act.evalType || 'direct') : 'direct', maxPoints = act ? (act.maxPoints || 20) : 20;
+  const rubric = act && act.rubric ? act.rubric : JSON.parse(JSON.stringify(DEFAULT_RUBRIC));
+  document.getElementById('modalTitle').textContent = act ? t('editActTitle') : t('newActTitle');
+  const rubricRowsHtml = rubric.map((c, idx) => `<div style="display:flex; gap:6px; margin-bottom:6px;"><input type="text" id="act_rc_name_${idx}" value="${c.name}" class="text-input" placeholder="${t('criterionPh')}" /><input type="number" id="act_rc_w_${idx}" value="${c.weight}" class="text-input" style="width:72px; text-align:center;" /></div>`).join('');
+  openModal(`
+    <div class="field-group"><label class="field-label">${t('actNameLabel')}</label><input type="text" id="actNameInput" value="${act ? act.name : ''}" placeholder="${t('actNamePh')}" class="text-input" /></div>
+    <div class="field-group"><label class="field-label">${t('dateLabel')}</label><input type="date" id="actDateInput" value="${act ? act.date : new Date().toISOString().split('T')[0]}" class="text-input" /></div>
+    <div class="field-group"><label class="field-label">${t('evalTypeLabel')}</label>
+      <select id="actEvalTypeInput" onchange="toggleActivityEvalFields()" class="text-input">
+        <option value="direct" ${evalType === 'direct' ? 'selected' : ''}>${t('evalDirect')}</option>
+        <option value="rubric" ${evalType === 'rubric' ? 'selected' : ''}>${t('evalRubric')}</option>
+        <option value="quiz" ${evalType === 'quiz' ? 'selected' : ''}>${t('evalQuiz')}</option>
+      </select>
+    </div>
+    <div id="actQuizBox" class="box-muted" style="display:${evalType === 'quiz' ? 'block' : 'none'};"><label class="field-label">${t('maxPointsLabel')}</label><input type="number" id="actMaxPointsInput" min="1" step="1" value="${maxPoints}" class="text-input" /></div>
+    <div id="actRubricBox" class="box-muted" style="display:${evalType === 'rubric' ? 'block' : 'none'};"><div class="field-label">${t('rubricCriteriaLabel')}</div><div id="actRubricRows">${rubricRowsHtml}</div><button type="button" onclick="addDynamicRubricRow('actRubricRows', 'act_rc')" class="icon-btn" style="background:#FFFFFF; color:#0F172A; border-color:#CBD5E1; margin-top:4px;">${t('addCriterionBtn')}</button></div>
+    <div style="display:flex; justify-content:space-between; margin-top:16px;">
+      ${act ? `<button type="button" onclick="deleteActivity('${act.id}')" class="btn-scarlet" style="background:#FEF2F2; color:#DC2626;">${t('deleteBtn')}</button>` : '<div></div>'}
+      <button type="button" onclick="saveActivity('${act ? act.id : ''}')" class="btn-navy">${t('saveActBtn')}</button>
+    </div>
+  `);
+}
+
+function toggleActivityEvalFields() {
+  const val = document.getElementById('actEvalTypeInput').value;
+  document.getElementById('actQuizBox').style.display = (val === 'quiz') ? 'block' : 'none';
+  document.getElementById('actRubricBox').style.display = (val === 'rubric') ? 'block' : 'none';
+}
+
+function addDynamicRubricRow(containerId, prefix) {
+  const container = document.getElementById(containerId), idx = container.children.length;
+  const div = document.createElement('div');
+  div.style = 'display:flex; gap:6px; margin-bottom:6px;';
+  div.innerHTML = `<input type="text" id="${prefix}_name_${idx}" class="text-input" placeholder="${t('newCriterionPh')}" /><input type="number" id="${prefix}_w_${idx}" value="10" class="text-input" style="width:72px; text-align:center;" />`;
+  container.appendChild(div);
+}
+
+function readDynamicRubric(containerId, prefix) {
+  const container = document.getElementById(containerId), list = [];
+  for (let i = 0; i < container.children.length; i++) {
+    const nameEl = document.getElementById(`${prefix}_name_${i}`), wEl = document.getElementById(`${prefix}_w_${i}`);
+    if (nameEl && nameEl.value.trim()) list.push({ id: 'c_' + i + '_' + Date.now(), name: nameEl.value.trim(), weight: Number(wEl.value) || 0 });
+  }
+  return list;
+}
+
+function saveActivity(actId) {
+  const name = document.getElementById('actNameInput').value.trim(), date = document.getElementById('actDateInput').value;
+  const evalType = document.getElementById('actEvalTypeInput').value, maxPoints = Math.max(1, Number(document.getElementById('actMaxPointsInput').value) || 20);
+  if (!name) return showToast(t('actNameReq'));
+  let rubric = [];
+  if (evalType === 'rubric') { rubric = readDynamicRubric('actRubricRows', 'act_rc'); if (!rubric.length) return showToast(t('minOneCriterion')); }
+  const p = getCourse().periods[appState.activePeriod];
+  if (actId) {
+    const act = p.activities.find(a => a.id === actId);
+    act.name = name; act.date = date; act.evalType = evalType; act.maxPoints = maxPoints;
+    if (evalType === 'rubric') act.rubric = rubric;
+    if (evalType === 'quiz' && act.rawPoints) Object.keys(act.rawPoints).forEach(stId => { const conv = convertQuizPointsToGrade(act.rawPoints[stId], maxPoints); if (conv !== null) act.grades[stId] = conv; });
+  } else {
+    p.activities.push({ id: 'act_' + Date.now(), name, date, evalType, maxPoints, rubric: evalType === 'rubric' ? rubric : JSON.parse(JSON.stringify(DEFAULT_RUBRIC)), rubricScores: {}, rawPoints: {}, grades: {} });
+  }
+  saveState(); closeModal(); renderMain(); showToast(t('actSaved'));
+}
+
+function deleteActivity(actId) {
+  const p = getCourse().periods[appState.activePeriod];
+  p.activities = p.activities.filter(a => a.id !== actId);
+  saveState(); closeModal(); renderMain(); showToast(t('actDeleted'));
+}
+
+function updateActivityGrade(actId, studentId, rawVal) {
+  const act = getCourse().periods[appState.activePeriod].activities.find(a => a.id === actId);
+  if (rawVal === '') delete act.grades[studentId]; else act.grades[studentId] = clampGrade(Number(rawVal));
+  saveState(); renderMain();
+}
+
+function updateActivityQuizPoints(actId, studentId, rawPts) {
+  const act = getCourse().periods[appState.activePeriod].activities.find(a => a.id === actId);
+  if (!act.rawPoints) act.rawPoints = {};
+  if (rawPts === '') { delete act.rawPoints[studentId]; delete act.grades[studentId]; }
+  else { const pts = Math.max(0, Number(rawPts)); act.rawPoints[studentId] = pts; act.grades[studentId] = convertQuizPointsToGrade(pts, act.maxPoints); }
+  saveState(); renderMain();
+}
+
+function openActivityRubricModal(actId, studentId) {
+  const course = getCourse(), p = course.periods[appState.activePeriod], act = p.activities.find(a => a.id === actId), st = course.students.find(s => s.id === studentId);
+  if (!act.rubricScores) act.rubricScores = {};
+  const savedScores = act.rubricScores[studentId] || {};
+  document.getElementById('modalTitle').textContent = `${act.name} • ${st.name}`;
+  let html = '';
+  act.rubric.forEach(crit => {
+    const curr = savedScores[crit.id];
+    html += `<div class="box-muted"><div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:12px;"><strong>${crit.name}</strong><strong style="color:#DC2626;">${crit.weight}%</strong></div>
+      <div class="grid-5">${RUBRIC_LEVELS.map(lv => `<button type="button" onclick="selectActivityRubricCell('${actId}', '${studentId}', '${crit.id}', ${lv.score})"
+        style="padding:6px 2px; border-radius:8px; border:1px solid ${curr === lv.score ? '#0F172A' : '#CBD5E1'}; background:${curr === lv.score ? '#0F172A' : '#FFFFFF'}; color:${curr === lv.score ? '#FFFFFF' : '#0F172A'}; cursor:pointer; font-weight:700;">
+        <div style="font-size:9px; line-height:1.1; min-height:20px; display:flex; align-items:center; justify-content:center;">${t(lv.key)}</div>
+        <div style="font-size:11px; font-weight:900; margin-top:2px;">${lv.score.toFixed(1)}</div></button>`).join('')}</div></div>`;
+  });
+  openModal(html + `<div style="text-align:right;"><button type="button" onclick="closeModal(); renderMain();" class="btn-scarlet">${t('doneBtn')}</button></div>`);
+}
+
+function selectActivityRubricCell(actId, studentId, critId, score) {
+  const p = getCourse().periods[appState.activePeriod], act = p.activities.find(a => a.id === actId);
+  if (!act.rubricScores) act.rubricScores = {};
+  if (!act.rubricScores[studentId]) act.rubricScores[studentId] = {};
+  act.rubricScores[studentId][critId] = score;
+  let weightedSum = 0, weightTotal = 0;
+  act.rubric.forEach(c => { const sc = act.rubricScores[studentId][c.id]; if (sc !== undefined) { weightedSum += sc * Number(c.weight); weightTotal += Number(c.weight); } });
+  if (weightTotal > 0) act.grades[studentId] = clampGrade(weightedSum / weightTotal);
+  saveState(); openActivityRubricModal(actId, studentId);
+}
+
+function renderProjectTab(container, course, pNum) {
+  const p = course.periods[pNum], cfg = course.config, evalType = p.projectEvalType || 'rubric', maxPts = p.projectMaxPoints || 50;
+  const subDesc = evalType === 'quiz' ? `${t('quizModeLabel')} ${maxPts} ${t('ptsShort')}` : (evalType === 'rubric' ? t('evalRubric') : t('evalDirect'));
+  let html = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <div><div style="font-size:14px; font-weight:800;">${t('projFinalTitle')} (${cfg.weights.project}%)</div><div style="font-size:11px; color:#64748B;">${subDesc}</div></div>
+    <button type="button" onclick="openProjectSetupModal()" class="btn-navy">${t('projModeBtn')}</button>
+  </div>`;
+  course.students.forEach(st => {
+    const val = p.projectGrades[st.id], hasGrade = val !== undefined && val !== null && val !== '', lowCls = (hasGrade && Number(val) < 3.0) ? 'low' : '';
+    if (evalType === 'quiz') {
+      const rawPt = (p.projectRawPoints && p.projectRawPoints[st.id] !== undefined) ? p.projectRawPoints[st.id] : '';
+      html += `<div class="student-card"><div class="student-info"><div class="student-name">${st.name}</div><div style="font-size:10px; color:#1D4ED8; font-weight:700;">${hasGrade ? `${t('defCol')}: ${Number(val).toFixed(1)} / 5.0` : `${t('quizModeLabel')} ${maxPts} ${t('ptsShort')}`}</div></div><div style="display:flex; align-items:center; gap:6px;"><input type="number" step="0.5" min="0" max="${maxPts}" placeholder="pts" value="${rawPt}" onchange="updateProjectQuizPoints('${st.id}', this.value)" class="grade-input ${lowCls}" /><span class="badge-grade ${gradeBadgeClass(val)}">${formatGrade(val)}</span></div></div>`;
+    } else if (evalType === 'rubric') {
+      const hasRubric = p.projectRubrics[st.id] && Object.keys(p.projectRubrics[st.id]).length > 0, dispVal = hasGrade ? Number(val).toFixed(1) : '';
+      html += `<div class="student-card"><div class="student-info"><div class="student-name">${st.name}</div><div style="font-size:10px; color:${hasRubric ? '#047857' : '#94A3B8'}; font-weight:600;">${hasRubric ? t('rubricApplied') : t('noRubric')}</div></div><button type="button" onclick="openGradeWithRubricModal('${st.id}')" class="icon-btn" style="background:#F1F5F9; color:#0F172A; border-color:#CBD5E1;">${t('rubricBtn')}</button><input type="number" step="0.1" min="0" max="5" placeholder="0.0" value="${dispVal}" onchange="updateProjectGrade('${st.id}', this.value)" class="grade-input ${lowCls}" /></div>`;
+    } else {
+      const dispVal = hasGrade ? Number(val).toFixed(1) : '';
+      html += `<div class="student-card"><div class="student-info"><div class="student-name">${st.name}</div><div style="font-size:10px; color:#64748B;">${t('evalDirect')}</div></div><input type="number" step="0.1" min="0" max="5" placeholder="0.0" value="${dispVal}" onchange="updateProjectGrade('${st.id}', this.value)" class="grade-input ${lowCls}" /></div>`;
+    }
+  });
+  container.innerHTML = html;
+}
+
+function updateProjectGrade(studentId, rawVal) {
+  const p = getCourse().periods[appState.activePeriod];
+  if (rawVal === '') delete p.projectGrades[studentId]; else p.projectGrades[studentId] = clampGrade(Number(rawVal));
+  saveState(); renderMain();
+}
+
+function updateProjectQuizPoints(studentId, rawPts) {
+  const p = getCourse().periods[appState.activePeriod];
+  if (!p.projectRawPoints) p.projectRawPoints = {};
+  if (rawPts === '') { delete p.projectRawPoints[studentId]; delete p.projectGrades[studentId]; }
+  else { const pts = Math.max(0, Number(rawPts)); p.projectRawPoints[studentId] = pts; p.projectGrades[studentId] = convertQuizPointsToGrade(pts, p.projectMaxPoints || 50); }
+  saveState(); renderMain();
+}
+
+function openGradeWithRubricModal(studentId) {
+  const course = getCourse(), p = course.periods[appState.activePeriod], st = course.students.find(s => s.id === studentId), savedScores = p.projectRubrics[studentId] || {};
+  document.getElementById('modalTitle').textContent = `${t('rubricModalTitle')} • ${st.name}`;
+  let html = '';
+  course.config.rubric.forEach(crit => {
+    const curr = savedScores[crit.id];
+    html += `<div class="box-muted"><div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:12px;"><strong>${crit.name}</strong><strong style="color:#DC2626;">${crit.weight}%</strong></div>
+      <div class="grid-5">${RUBRIC_LEVELS.map(lv => `<button type="button" onclick="selectRubricCell('${studentId}', '${crit.id}', ${lv.score})"
+        style="padding:6px 2px; border-radius:8px; border:1px solid ${curr === lv.score ? '#0F172A' : '#CBD5E1'}; background:${curr === lv.score ? '#0F172A' : '#FFFFFF'}; color:${curr === lv.score ? '#FFFFFF' : '#0F172A'}; cursor:pointer; font-weight:700;">
+        <div style="font-size:9px; line-height:1.1; min-height:20px; display:flex; align-items:center; justify-content:center;">${t(lv.key)}</div>
+        <div style="font-size:11px; font-weight:900; margin-top:2px;">${lv.score.toFixed(1)}</div></button>`).join('')}</div></div>`;
+  });
+  openModal(html + `<div style="text-align:right;"><button type="button" onclick="closeModal(); renderMain();" class="btn-scarlet">${t('doneBtn')}</button></div>`);
+}
+
+function selectRubricCell(studentId, critId, score) {
+  const course = getCourse(), p = course.periods[appState.activePeriod];
+  if (!p.projectRubrics[studentId]) p.projectRubrics[studentId] = {};
+  p.projectRubrics[studentId][critId] = score;
+  let weightedSum = 0, weightTotal = 0;
+  course.config.rubric.forEach(c => { const sc = p.projectRubrics[studentId][c.id]; if (sc !== undefined) { weightedSum += sc * Number(c.weight); weightTotal += Number(c.weight); } });
+  if (weightTotal > 0) p.projectGrades[studentId] = clampGrade(weightedSum / weightTotal);
+  saveState(); openGradeWithRubricModal(studentId);
+}
+
+function openProjectSetupModal() {
+  const course = getCourse(), p = course.periods[appState.activePeriod], evalType = p.projectEvalType || 'rubric', maxPoints = p.projectMaxPoints || 50, rubric = course.config.rubric;
+  document.getElementById('modalTitle').textContent = t('projModeTitle');
+  const rubricRowsHtml = rubric.map((c, idx) => `<div style="display:flex; gap:6px; margin-bottom:6px;"><input type="text" id="proj_rc_name_${idx}" value="${c.name}" class="text-input" placeholder="${t('criterionPh')}" /><input type="number" id="proj_rc_w_${idx}" value="${c.weight}" class="text-input" style="width:72px; text-align:center;" /></div>`).join('');
+  openModal(`
+    <div class="field-group"><label class="field-label">${t('evalTypeLabel')}</label><select id="projEvalTypeInput" onchange="toggleProjectEvalFields()" class="text-input"><option value="rubric" ${evalType === 'rubric' ? 'selected' : ''}>${t('evalRubric')}</option><option value="quiz" ${evalType === 'quiz' ? 'selected' : ''}>${t('evalQuiz')}</option><option value="direct" ${evalType === 'direct' ? 'selected' : ''}>${t('evalDirect')}</option></select></div>
+    <div id="projQuizBox" class="box-muted" style="display:${evalType === 'quiz' ? 'block' : 'none'};"><label class="field-label">${t('maxPointsLabel')}</label><input type="number" id="projMaxPointsInput" min="1" step="1" value="${maxPoints}" class="text-input" /></div>
+    <div id="projRubricBox" class="box-muted" style="display:${evalType === 'rubric' ? 'block' : 'none'};"><div class="field-label">${t('rubricCriteriaLabel')}</div><div id="projRubricRows">${rubricRowsHtml}</div><button type="button" onclick="addDynamicRubricRow('projRubricRows', 'proj_rc')" class="icon-btn" style="background:#FFFFFF; color:#0F172A; border-color:#CBD5E1; margin-top:4px;">${t('addCriterionBtn')}</button></div>
+    <div style="text-align:right; margin-top:14px;"><button type="button" onclick="saveProjectSetup()" class="btn-navy">${t('saveCfgBtn')}</button></div>
+  `);
+}
+
+function toggleProjectEvalFields() {
+  const val = document.getElementById('projEvalTypeInput').value;
+  document.getElementById('projQuizBox').style.display = (val === 'quiz') ? 'block' : 'none';
+  document.getElementById('projRubricBox').style.display = (val === 'rubric') ? 'block' : 'none';
+}
+
+function saveProjectSetup() {
+  const course = getCourse(), p = course.periods[appState.activePeriod], evalType = document.getElementById('projEvalTypeInput').value, maxPoints = Math.max(1, Number(document.getElementById('projMaxPointsInput').value) || 50);
+  if (evalType === 'rubric') { const newRubric = readDynamicRubric('projRubricRows', 'proj_rc'); if (!newRubric.length) return showToast(t('minOneCriterion')); course.config.rubric = newRubric; }
+  p.projectEvalType = evalType; p.projectMaxPoints = maxPoints;
+  if (evalType === 'quiz' && p.projectRawPoints) Object.keys(p.projectRawPoints).forEach(stId => { const conv = convertQuizPointsToGrade(p.projectRawPoints[stId], maxPoints); if (conv !== null) p.projectGrades[stId] = conv; });
+  saveState(); closeModal(); renderMain(); showToast(t('cfgSaved'));
+}
+
+function renderAttitudinalTab(container, course, pNum) {
+  const p = course.periods[pNum], cfg = course.config;
+  let html = `<div class="box-muted" style="font-size:11px; color:#334155;"><strong>${t('attDesc')} (${cfg.weights.attitudinal}%):</strong> Hetero (${cfg.attWeights.hetero}%) + Auto (${cfg.attWeights.auto}%) + Co (${cfg.attWeights.co}%).</div>
+  <div class="table-wrap"><table><thead><tr><th class="sticky-col" style="text-align:left;">${t('studentCol')}</th><th>Hetero</th><th>Auto</th><th>Co</th><th>${t('defCol')}</th></tr></thead><tbody>`;
+  course.students.forEach(st => {
+    const g = calculatePeriodGrades(course, pNum, st.id);
+    const hVal = p.attitudinal.hetero[st.id] !== undefined ? Number(p.attitudinal.hetero[st.id]).toFixed(1) : '';
+    const aVal = p.attitudinal.auto[st.id] !== undefined ? Number(p.attitudinal.auto[st.id]).toFixed(1) : '';
+    const cVal = p.attitudinal.co[st.id] !== undefined ? Number(p.attitudinal.co[st.id]).toFixed(1) : '';
+    html += `<tr><td class="sticky-col">${st.name}</td><td style="text-align:center;"><input type="number" step="0.1" min="0" max="5" value="${hVal}" onchange="updateAttGrade('hetero','${st.id}',this.value)" class="grade-input" /></td><td style="text-align:center;"><input type="number" step="0.1" min="0" max="5" value="${aVal}" onchange="updateAttGrade('auto','${st.id}',this.value)" class="grade-input" /></td><td style="text-align:center;"><input type="number" step="0.1" min="0" max="5" value="${cVal}" onchange="updateAttGrade('co','${st.id}',this.value)" class="grade-input" /></td><td style="text-align:center;"><span class="badge-grade ${gradeBadgeClass(g.attFinal)}">${formatGrade(g.attFinal)}</span></td></tr>`;
+  });
+  container.innerHTML = html + `</tbody></table></div>`;
+}
+
+function updateAttGrade(subType, studentId, rawVal) {
+  const p = getCourse().periods[appState.activePeriod];
+  if (rawVal === '') delete p.attitudinal[subType][studentId]; else p.attitudinal[subType][studentId] = clampGrade(Number(rawVal));
+  saveState(); renderMain();
+}
+
+function renderPeriodSummaryTab(container, course, pNum) {
+  let html = `<div class="table-wrap"><table><thead><tr><th class="sticky-col" style="text-align:left;">${t('studentCol')}</th><th>${t('classCol')}</th><th>${t('projCol')}</th><th>${t('attCol')}</th><th>${t('sedHrsCol')}</th><th>${t('excHrsCol')}</th><th>${t('penCol')}</th><th>${t('defCol')} P${pNum}</th></tr></thead><tbody>`;
+  course.students.forEach(st => {
+    const g = calculatePeriodGrades(course, pNum, st.id), att = getStudentAttendanceSummary(course, pNum, st.id);
+    html += `<tr><td class="sticky-col">${st.name}</td><td style="text-align:center;">${formatGrade(g.cwAvg)}</td><td style="text-align:center;">${formatGrade(g.projGrade)}</td><td style="text-align:center;">${formatGrade(g.attFinal)}</td><td style="text-align:center; font-weight:700; color:${att.unexcusedHours > 0 ? '#DC2626' : '#64748B'}">${att.unexcusedHours}h</td><td style="text-align:center; color:#1D4ED8;">${att.excusedHours}h</td><td style="text-align:center; color:#B45309; font-weight:700;">${att.penalty > 0 ? '-' + att.penalty.toFixed(1) : '0.0'}</td><td style="text-align:center;"><span class="badge-grade ${gradeBadgeClass(g.periodFinal)}">${formatGrade(g.periodFinal)}</span></td></tr>`;
+  });
+  container.innerHTML = html + `</tbody></table></div>`;
+}
+
+function renderAnnualSummary(container, course) {
+  let html = `<div style="margin-bottom:12px;"><h2 style="font-size:15px; font-weight:800;">${t('annualTitle')} • ${course.name}</h2><p style="font-size:11px; color:#64748B;">${t('annualSub')}</p></div>
+  <div class="table-wrap"><table><thead><tr><th class="sticky-col" style="text-align:left;">${t('studentCol')}</th><th>P1</th><th>P2</th><th>P3</th><th>${t('sedHrsCol')}</th><th>${t('excHrsCol')}</th><th>${t('finalCol')}</th></tr></thead><tbody>`;
+  course.students.forEach(st => {
+    const g1 = calculatePeriodGrades(course, 1, st.id).periodFinal, g2 = calculatePeriodGrades(course, 2, st.id).periodFinal, g3 = calculatePeriodGrades(course, 3, st.id).periodFinal;
+    const a1 = getStudentAttendanceSummary(course, 1, st.id), a2 = getStudentAttendanceSummary(course, 2, st.id), a3 = getStudentAttendanceSummary(course, 3, st.id);
+    const totUnexcused = a1.unexcusedHours + a2.unexcusedHours + a3.unexcusedHours, totExcused = a1.excusedHours + a2.excusedHours + a3.excusedHours;
+    const valid = [g1, g2, g3].filter(v => v !== null), final = valid.length ? clampGrade(valid.reduce((a, b) => a + b, 0) / valid.length) : null;
+    html += `<tr><td class="sticky-col">${st.name}</td><td style="text-align:center;">${formatGrade(g1)}</td><td style="text-align:center;">${formatGrade(g2)}</td><td style="text-align:center;">${formatGrade(g3)}</td><td style="text-align:center; font-weight:700; color:${totUnexcused > 0 ? '#DC2626' : '#64748B'}">${totUnexcused}h</td><td style="text-align:center; color:#1D4ED8;">${totExcused}h</td><td style="text-align:center;"><span class="badge-grade ${gradeBadgeClass(final)}">${formatGrade(final)}</span></td></tr>`;
+  });
+  container.innerHTML = html + `</tbody></table></div>`;
+}
+
+// ==========================================
+// CURSOS, SUBIR LISTAS, CONFIG Y RESPALDO
+// ==========================================
+function openCourseModal(mode) {
+  const isEdit = mode === 'edit', course = isEdit ? getCourse() : null;
+  if (isEdit && !course) return showToast(t('needCourseFirstToast'));
+  const hrs = isEdit ? (course.classHours || 2) : 2;
+  document.getElementById('modalTitle').textContent = isEdit ? t('editCourseTitle') : t('newCourseTitle');
+  const studentLines = isEdit ? course.students.map(s => s.name).join('\n') : '';
+  openModal(`
+    <div class="field-group"><label class="field-label">${t('courseNameLabel')}</label><input type="text" id="courseNameInput" value="${isEdit ? course.name : ''}" placeholder="${t('courseNamePh')}" class="text-input" /></div>
+    <div class="field-group"><label class="field-label">${t('courseHoursLabel')}</label><select id="courseHoursInput" class="text-input"><option value="2" ${hrs === 2 ? 'selected' : ''}>${t('hours2Opt')}</option><option value="1" ${hrs === 1 ? 'selected' : ''}>${t('hours1Opt')}</option></select></div>
+    <div class="field-group">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px; flex-wrap:wrap;">
+        <label class="field-label" style="margin:0;">${t('studentsListLabel')}</label>
+        <label class="icon-btn" style="background:#EFF6FF; color:#1D4ED8; border-color:#93C5FD; cursor:pointer;">
+          ${t('uploadRosterBtn')}
+          <input type="file" accept=".csv,.txt" onchange="importRosterFile(event)" style="display:none;" />
+        </label>
+      </div>
+      <textarea id="courseStudentsInput" rows="6" placeholder="${t('studentsListPh')}">${studentLines}</textarea>
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-top:12px;">
+      ${isEdit && appState.courses.length > 0 ? `<button type="button" onclick="deleteCurrentCourse()" class="btn-scarlet" style="background:#FEF2F2; color:#DC2626;">${t('deleteCourseBtn')}</button>` : '<div></div>'}
+      <button type="button" onclick="saveCourseModal('${mode}')" class="btn-navy">${t('saveCourseBtn')}</button>
+    </div>
+  `);
+}
+
+function importRosterFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const raw = String(ev.target.result || '').replace(/^\uFEFF/, '');
+    const names = raw
+      .split(/\r?\n/)
+      .map(line => {
+        const sep = line.includes(';') ? ';' : ',';
+        const firstCol = line.split(sep)[0] || '';
+        return firstCol.replace(/^["']+|["']+$/g, '').trim();
+      })
+      .filter(Boolean);
+
+    if (!names.length) return showToast(t('rosterEmptyToast'));
+    const ta = document.getElementById('courseStudentsInput');
+    const existing = ta.value.trim();
+    ta.value = existing ? `${existing}\n${names.join('\n')}` : names.join('\n');
+    showToast(`${t('rosterLoadedToast')} (${names.length})`);
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function saveCourseModal(mode) {
+  const name = document.getElementById('courseNameInput').value.trim(), classHours = Number(document.getElementById('courseHoursInput').value) || 2;
+  const lines = document.getElementById('courseStudentsInput').value.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!name) return showToast(t('courseNameReq'));
+  if (mode === 'new') {
+    const newId = 'c_' + Date.now(), c = createEmptyCourse(newId, name, classHours);
+    c.students = lines.map((stName, i) => ({ id: 's_' + Date.now() + '_' + i, name: stName }));
+    appState.courses.push(c); appState.activeCourseId = newId;
+  } else {
+    const c = getCourse(); c.name = name; c.classHours = classHours;
+    c.students = lines.map((stName, i) => c.students[i] ? { id: c.students[i].id, name: stName } : { id: 's_' + Date.now() + '_' + i, name: stName });
+  }
+  pickedStudentIds.clear(); saveState(); closeModal(); initUI(); showToast(t('courseSaved'));
+}
+
+function deleteCurrentCourse() {
+  appState.courses = appState.courses.filter(c => c.id !== appState.activeCourseId);
+  appState.activeCourseId = appState.courses.length ? appState.courses[0].id : null;
+  pickedStudentIds.clear();
+  saveState(); closeModal(); initUI(); showToast(t('courseDeleted'));
+}
+
+function openConfigModal() {
+  const course = getCourse();
+  if (!course) return showToast(t('needCourseFirstToast'));
+  const cfg = course.config, attRule = cfg.attendanceRule || { enabled: true, latePenalty: 0.05, hourAbsencePenalty: 0.1 };
+  document.getElementById('modalTitle').textContent = t('cfgTitle');
+  openModal(`
+    <div class="field-group"><label class="field-label">${t('gradingModeLabel')}</label><select id="cfgMode" class="text-input"><option value="structured" ${cfg.mode === 'structured' ? 'selected' : ''}>${t('modeStructured')}</option><option value="simple" ${cfg.mode === 'simple' ? 'selected' : ''}>${t('modeSimple')}</option></select></div>
+    <div class="box-muted"><div class="field-label">${t('compWeightsLabel')}</div><div class="grid-3"><div><span style="font-size:10px;">${t('tabClass')}</span><input type="number" id="cfgW_cw" value="${cfg.weights.classwork}" class="text-input" /></div><div><span style="font-size:10px;">${t('tabProject')}</span><input type="number" id="cfgW_pr" value="${cfg.weights.project}" class="text-input" /></div><div><span style="font-size:10px;">${t('tabAtt')}</span><input type="number" id="cfgW_at" value="${cfg.weights.attitudinal}" class="text-input" /></div></div></div>
+    <div class="box-muted"><label style="display:flex; align-items:center; gap:6px; font-weight:700; font-size:12px; margin-bottom:8px;"><input type="checkbox" id="cfgPtsEnabled" ${cfg.pointsRule.enabled ? 'checked' : ''} /> ${t('ptsRuleLabel')}</label><div class="grid-2"><div><span style="font-size:10px;">${t('ptsStepLabel')}</span><input type="number" id="cfgPtsStep" value="${cfg.pointsRule.pointsPerStep}" class="text-input" /></div><div><span style="font-size:10px;">${t('ptsDeltaLabel')}</span><input type="number" step="0.1" id="cfgPtsDelta" value="${Number(cfg.pointsRule.gradeDelta).toFixed(1)}" class="text-input" /></div></div></div>
+    <div class="box-muted"><label style="display:flex; align-items:center; gap:6px; font-weight:700; font-size:12px; margin-bottom:8px;"><input type="checkbox" id="cfgAttEnabled" ${attRule.enabled ? 'checked' : ''} /> ${t('attPenaltyRuleTitle')}</label><div class="grid-2"><div><span style="font-size:10px;">${t('latePenLabel')}</span><input type="number" step="0.1" id="cfgLatePen" value="${attRule.latePenalty}" class="text-input" /></div><div><span style="font-size:10px;">${t('hourPenLabel')}</span><input type="number" step="0.1" id="cfgHourPen" value="${attRule.hourAbsencePenalty}" class="text-input" /></div></div></div>
+    <div style="text-align:right;"><button type="button" onclick="saveConfigModal()" class="btn-navy">${t('saveCfgBtn')}</button></div>
+  `);
+}
+
+function saveConfigModal() {
+  const cfg = getCourse().config;
+  cfg.mode = document.getElementById('cfgMode').value;
+  cfg.weights.classwork = Number(document.getElementById('cfgW_cw').value) || 0;
+  cfg.weights.project = Number(document.getElementById('cfgW_pr').value) || 0;
+  cfg.weights.attitudinal = Number(document.getElementById('cfgW_at').value) || 0;
+  cfg.pointsRule.enabled = document.getElementById('cfgPtsEnabled').checked;
+  cfg.pointsRule.pointsPerStep = Math.max(1, Number(document.getElementById('cfgPtsStep').value) || 1);
+  cfg.pointsRule.gradeDelta = Math.round((Number(document.getElementById('cfgPtsDelta').value) || 0.1) * 10) / 10;
+  cfg.attendanceRule = { enabled: document.getElementById('cfgAttEnabled').checked, latePenalty: Number(document.getElementById('cfgLatePen').value) || 0, hourAbsencePenalty: Number(document.getElementById('cfgHourPen').value) || 0 };
+  saveState(); closeModal(); renderMain(); showToast(t('cfgSaved'));
+}
+
+// ==========================================
+// GADGETS
+// ==========================================
+function openGadgetsModal() {
+  document.getElementById('modalTitle').textContent = t('gadgetsTitle');
+  openModal(`
+    <button type="button" onclick="openWheelGadget()" class="gadget-list-item">
+      <div class="gadget-icon">🎯</div>
+      <div style="flex:1;"><div style="font-weight:800; font-size:14px;">${t('gadgetWheelName')}</div><div style="font-size:11px; color:#64748B; margin-top:2px;">${t('gadgetWheelDesc')}</div></div>
+      <span style="color:#94A3B8; font-weight:800;">›</span>
+    </button>
+    <button type="button" onclick="openTimerGadget()" class="gadget-list-item">
+      <div class="gadget-icon">⏱️</div>
+      <div style="flex:1;"><div style="font-weight:800; font-size:14px;">${t('gadgetTimerName')}</div><div style="font-size:11px; color:#64748B; margin-top:2px;">${t('gadgetTimerDesc')}</div></div>
+      <span style="color:#94A3B8; font-weight:800;">›</span>
+    </button>
+    <button type="button" onclick="openGroupsGadget()" class="gadget-list-item">
+      <div class="gadget-icon">👥</div>
+      <div style="flex:1;"><div style="font-weight:800; font-size:14px;">${t('gadgetGroupsName')}</div><div style="font-size:11px; color:#64748B; margin-top:2px;">${t('gadgetGroupsDesc')}</div></div>
+      <span style="color:#94A3B8; font-weight:800;">›</span>
+    </button>
+    <button type="button" onclick="openScoreGadget()" class="gadget-list-item">
+      <div class="gadget-icon">🏆</div>
+      <div style="flex:1;"><div style="font-weight:800; font-size:14px;">${t('gadgetScoreName')}</div><div style="font-size:11px; color:#64748B; margin-top:2px;">${t('gadgetScoreDesc')}</div></div>
+      <span style="color:#94A3B8; font-weight:800;">›</span>
+    </button>
+  `);
+}
+
+function getWheelPool() {
+  const course = getCourse();
+  const sts = course ? course.students : [];
+  const excludeEl = document.getElementById('wheelExcludeChk');
+  const exclude = excludeEl ? excludeEl.checked : true;
+  if (!exclude) return sts;
+  const filtered = sts.filter(s => !pickedStudentIds.has(s.id));
+  return filtered.length ? filtered : sts;
+}
+
+function openWheelGadget() {
+  document.getElementById('modalTitle').textContent = t('gadgetWheelName');
+  openModal(`
+    <button type="button" onclick="openGadgetsModal()" class="gadget-back-btn">${t('backToGadgets')}</button>
+    <div id="wheelWinnerBox" style="text-align:center; font-size:18px; font-weight:900; color:#DC2626; min-height:28px;">${t('whoParticipates')}</div>
+    <div class="wheel-wrap">
+      <div class="wheel-pointer"></div>
+      <canvas id="wheelCanvas" width="500" height="500" class="wheel-canvas"></canvas>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; font-size:12px;">
+      <label style="display:flex; align-items:center; gap:6px; font-weight:700; cursor:pointer;">
+        <input type="checkbox" id="wheelExcludeChk" checked onchange="drawWheel()" /> ${t('excludePickedLabel')}
+      </label>
+      <button type="button" onclick="resetWheelPool()" class="icon-btn" style="background:#F1F5F9; color:#0F172A;">${t('resetWheelPool')}</button>
+    </div>
+    <button type="button" onclick="spinWheel()" class="btn-scarlet" style="width:100%; padding:12px; font-size:14px;">${t('spinWheelBtn')}</button>
+  `);
+  drawWheel();
+}
+
+function resetWheelPool() {
+  pickedStudentIds.clear();
+  drawWheel();
+  showToast(t('resetWheelPool'));
+}
+
+function drawWheel() {
+  const canvas = document.getElementById('wheelCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const pool = getWheelPool();
+  const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 4;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (!pool.length) return;
+  const palette = ['#0F172A', '#DC2626', '#1E3A8A', '#047857', '#B45309', '#334155'];
+  const slice = (Math.PI * 2) / pool.length;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(wheelAngle);
+
+  pool.forEach((st, i) => {
+    const start = i * slice;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, r, start, start + slice);
+    ctx.closePath();
+    ctx.fillStyle = palette[i % palette.length];
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.rotate(start + slice / 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = pool.length > 24 ? 'bold 13px system-ui' : 'bold 17px system-ui';
+    ctx.textAlign = 'right';
+    const shortName = st.name.split(' ').slice(0, 2).join(' ').slice(0, 16);
+    ctx.fillText(shortName, r - 14, 5);
+    ctx.restore();
+  });
+
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#0F172A';
+  ctx.stroke();
+}
+
+function spinWheel() {
+  if (wheelSpinning) return;
+  const pool = getWheelPool();
+  if (!pool.length) return;
+  wheelSpinning = true;
+  const winIdx = Math.floor(Math.random() * pool.length);
+  const slice = (Math.PI * 2) / pool.length;
+  const pointerAngle = (Math.PI * 1.5);
+  const targetCenter = winIdx * slice + slice / 2;
+  const extraSpins = (Math.PI * 2) * (5 + Math.floor(Math.random() * 3));
+  const desiredFinal = pointerAngle - targetCenter;
+  const currentMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const delta = ((desiredFinal - currentMod) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) + extraSpins;
+
+  const startAngle = wheelAngle;
+  const duration = 2600;
+  const startTime = performance.now();
+
+  function animate(now) {
+    const tProg = Math.min(1, (now - startTime) / duration);
+    const ease = 1 - Math.pow(1 - tProg, 3);
+    wheelAngle = startAngle + delta * ease;
+    drawWheel();
+    if (tProg < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      wheelSpinning = false;
+      const winner = pool[winIdx];
+      pickedStudentIds.add(winner.id);
+      const box = document.getElementById('wheelWinnerBox');
+      if (box) box.textContent = '🎉 ' + winner.name;
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function openTimerGadget() {
+  document.getElementById('modalTitle').textContent = t('gadgetTimerName');
+  const minVal = Math.floor(countdownRemaining / 60);
+  const secVal = countdownRemaining % 60;
+  openModal(`
+    <button type="button" onclick="openGadgetsModal()" class="gadget-back-btn">${t('backToGadgets')}</button>
+    <div class="mode-switch" style="width:100%; margin-bottom:14px;">
+      <button type="button" onclick="setTimerMode('countdown')" class="mode-btn ${timerMode === 'countdown' ? 'active' : ''}" style="flex:1;">${t('countdownTab')}</button>
+      <button type="button" onclick="setTimerMode('stopwatch')" class="mode-btn ${timerMode === 'stopwatch' ? 'active' : ''}" style="flex:1;">${t('stopwatchTab')}</button>
+    </div>
+
+    <div class="box-muted" style="text-align:center; padding:20px 12px;">
+      <div id="timerDisplay" style="font-size:42px; font-weight:900; letter-spacing:1px; color:#0F172A;">00:00</div>
+      <div style="display:flex; justify-content:center; gap:8px; margin-top:14px;">
+        <button type="button" onclick="toggleTimer()" id="timerToggleBtn" class="btn-scarlet" style="padding:10px 18px;">${timerInterval ? t('pauseBtn') : t('startBtn')}</button>
+        <button type="button" onclick="resetTimer()" class="btn-navy" style="padding:10px 16px;">${t('resetBtn')}</button>
+      </div>
+    </div>
+
+    <div id="countdownControls" style="display:${timerMode === 'countdown' ? 'block' : 'none'};">
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <button type="button" onclick="setCountdownManual(3, 0)" class="icon-btn" style="flex:1; padding:9px;">3 min</button>
+        <button type="button" onclick="setCountdownManual(5, 0)" class="icon-btn" style="flex:1; padding:9px;">5 min</button>
+        <button type="button" onclick="setCountdownManual(10, 0)" class="icon-btn" style="flex:1; padding:9px;">10 min</button>
+      </div>
+      <div class="box-muted" style="margin:0;">
+        <div class="field-label">${t('minutesLabel')} / ${t('secondsLabel')}</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="number" id="customMinInput" min="0" max="180" value="${minVal}" class="text-input" style="text-align:center;" />
+          <input type="number" id="customSecInput" min="0" max="59" value="${secVal}" class="text-input" style="text-align:center;" />
+          <button type="button" onclick="applyCustomCountdown()" class="btn-navy" style="white-space:nowrap;">${t('applyTimeBtn')}</button>
+        </div>
+      </div>
+    </div>
+  `);
+  updateTimerDisplay();
+}
+
+function setTimerMode(mode) {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  timerMode = mode;
+  openTimerGadget();
+}
+
+function setCountdownManual(min, sec) {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  countdownRemaining = Math.max(0, (Number(min) || 0) * 60 + (Number(sec) || 0));
+  const mEl = document.getElementById('customMinInput'), sEl = document.getElementById('customSecInput');
+  if (mEl) mEl.value = Math.floor(countdownRemaining / 60);
+  if (sEl) sEl.value = countdownRemaining % 60;
+  updateTimerDisplay();
+  const btn = document.getElementById('timerToggleBtn');
+  if (btn) btn.textContent = t('startBtn');
+}
+
+function applyCustomCountdown() {
+  const m = Math.max(0, Number(document.getElementById('customMinInput').value) || 0);
+  const s = Math.min(59, Math.max(0, Number(document.getElementById('customSecInput').value) || 0));
+  setCountdownManual(m, s);
+  showToast(`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`);
+}
+
+function resetTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  if (timerMode === 'stopwatch') stopwatchElapsed = 0;
+  updateTimerDisplay();
+  const btn = document.getElementById('timerToggleBtn');
+  if (btn) btn.textContent = t('startBtn');
+}
+
+function toggleTimer() {
+  const btn = document.getElementById('timerToggleBtn');
+  if (timerInterval) {
+    clearInterval(timerInterval); timerInterval = null;
+    if (btn) btn.textContent = t('startBtn');
+    return;
+  }
+  if (btn) btn.textContent = t('pauseBtn');
+  timerInterval = setInterval(() => {
+    if (timerMode === 'countdown') {
+      if (countdownRemaining > 0) { countdownRemaining--; updateTimerDisplay(); }
+      else { clearInterval(timerInterval); timerInterval = null; if (btn) btn.textContent = t('startBtn'); showToast(t('timesUp')); }
+    } else {
+      stopwatchElapsed++;
+      updateTimerDisplay();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timerDisplay');
+  if (!el) return;
+  const total = timerMode === 'countdown' ? countdownRemaining : stopwatchElapsed;
+  const m = String(Math.floor(total / 60)).padStart(2, '0');
+  const s = String(total % 60).padStart(2, '0');
+  el.textContent = `${m}:${s}`;
+}
+
+function openGroupsGadget() {
+  const course = getCourse();
+  const totalStudents = course ? course.students.length : 0;
+  document.getElementById('modalTitle').textContent = t('gadgetGroupsName');
+  openModal(`
+    <button type="button" onclick="openGadgetsModal()" class="gadget-back-btn">${t('backToGadgets')}</button>
+    <div class="box-muted">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:12px; font-weight:800;">${course ? course.name : ''} (${totalStudents} ${t('studentsWord')})</span>
+        <select id="groupModeSelect" class="date-input">
+          <option value="size">${t('groupBySize')}</option>
+          <option value="count">${t('groupByCount')}</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="number" id="groupSizeInput" value="4" min="2" max="20" class="text-input" style="width:86px; text-align:center;" />
+        <button type="button" onclick="generateGroups()" class="btn-navy" style="flex:1;">${t('generateBtn')}</button>
+        <button type="button" onclick="copyGroupsText()" class="icon-btn" style="background:#FFFFFF; color:#0F172A; border-color:#CBD5E1;">📋</button>
+      </div>
+    </div>
+    <div id="groupsOutput"></div>
+  `);
+  generateGroups();
+}
+
+let lastGroupsPlainText = '';
+function generateGroups() {
+  const course = getCourse();
+  if (!course || !course.students.length) return;
+  const sts = [...course.students].sort(() => Math.random() - 0.5);
+  const mode = document.getElementById('groupModeSelect') ? document.getElementById('groupModeSelect').value : 'size';
+  const num = Math.max(2, Number(document.getElementById('groupSizeInput').value) || 4);
+  const buckets = [];
+
+  if (mode === 'count') {
+    const gCount = Math.min(sts.length, num);
+    for (let i = 0; i < gCount; i++) buckets.push([]);
+    sts.forEach((s, i) => buckets[i % gCount].push(s));
+  } else {
+    for (let i = 0; i < sts.length; i += num) buckets.push(sts.slice(i, i + num));
+  }
+
+  let html = '';
+  const lines = [];
+  buckets.forEach((members, idx) => {
+    const title = `${t('groupWord')} ${idx + 1}`;
+    lines.push(`${title}: ${members.map(m => m.name).join(', ')}`);
+    html += `<div class="group-card">
+      <div class="group-card-head"><span>${title}</span><span class="pill-pos">${members.length} ${t('studentsWord')}</span></div>
+      <div class="group-members">${members.map((m, i) => `${i + 1}. ${m.name}`).join('<br>')}</div>
+    </div>`;
+  });
+  lastGroupsPlainText = lines.join('\n\n');
+  document.getElementById('groupsOutput').innerHTML = html;
+}
+
+function copyGroupsText() {
+  if (!lastGroupsPlainText) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lastGroupsPlainText).then(() => showToast(t('groupsCopied'))).catch(() => showToast(t('groupsCopied')));
+  } else {
+    showToast(t('groupsCopied'));
+  }
+}
+
+function openScoreGadget() {
+  document.getElementById('modalTitle').textContent = t('gadgetScoreName');
+  openModal(`
+    <button type="button" onclick="openGadgetsModal()" class="gadget-back-btn">${t('backToGadgets')}</button>
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div class="score-card">
+        <div style="font-size:12px; font-weight:800; color:#1E3A8A;">${t('teamA')}</div>
+        <div id="scoreA" class="score-num">${teamScores.A}</div>
+        <div style="display:flex; justify-content:center; gap:6px;">
+          <button type="button" onclick="changeTeamScore('A', -1)" class="pts-btn-neg">-1</button>
+          <button type="button" onclick="changeTeamScore('A', 1)" class="pts-btn-pos">+1</button>
+        </div>
+      </div>
+      <div class="score-card">
+        <div style="font-size:12px; font-weight:800; color:#DC2626;">${t('teamB')}</div>
+        <div id="scoreB" class="score-num">${teamScores.B}</div>
+        <div style="display:flex; justify-content:center; gap:6px;">
+          <button type="button" onclick="changeTeamScore('B', -1)" class="pts-btn-neg">-1</button>
+          <button type="button" onclick="changeTeamScore('B', 1)" class="pts-btn-pos">+1</button>
+        </div>
+      </div>
+    </div>
+    <button type="button" onclick="resetTeamScores()" class="icon-btn" style="width:100%; padding:10px; background:#F1F5F9; color:#0F172A;">${t('resetScoresBtn')}</button>
+  `);
+}
+
+function changeTeamScore(team, delta) {
+  teamScores[team] = Math.max(0, teamScores[team] + delta);
+  const el = document.getElementById(`score${team}`);
+  if (el) el.textContent = teamScores[team];
+}
+function resetTeamScores() { teamScores = { A: 0, B: 0 }; openScoreGadget(); }
+
+// ==========================================
+// RESPALDO
+// ==========================================
+function openBackupModal() {
+  const c = getCourse();
+  document.getElementById('modalTitle').textContent = t('backupTitle');
+  openModal(`
+    ${c ? `<div class="box-muted"><div class="field-label">${t('csvTitle')}</div><p style="font-size:11px; color:#64748B; margin-bottom:8px;">${t('csvSub')}</p><button type="button" onclick="exportCourseCSV()" class="btn-navy">${t('downloadCsvBtn')}</button></div>` : ''}
+    <div class="box-muted"><div class="field-label">${t('jsonTitle')}</div><p style="font-size:11px; color:#64748B; margin-bottom:8px;">${t('jsonSub')}</p><div style="display:flex; gap:8px;"><button type="button" onclick="exportBackupJSON()" class="btn-scarlet">${t('exportJsonBtn')}</button><label class="icon-btn" style="cursor:pointer;">${t('importJsonBtn')}<input type="file" accept=".json" onchange="importBackupJSON(event)" style="display:none;" /></label></div></div>
+  `);
+}
+
+function exportCourseCSV() {
+  const c = getCourse();
+  if (!c) return;
+  const header = appState.lang === 'en' ? 'Student,Term 1,Term 2,Term 3,Annual Final,SED Unexcused Hours,SED Excused Hours\n' : 'Estudiante,Periodo 1,Periodo 2,Periodo 3,Definitiva Anual,Horas Falla SED,Horas Excusa SED\n';
+  let csv = header;
+  c.students.forEach(st => {
+    const g1 = calculatePeriodGrades(c, 1, st.id).periodFinal, g2 = calculatePeriodGrades(c, 2, st.id).periodFinal, g3 = calculatePeriodGrades(c, 3, st.id).periodFinal;
+    const a1 = getStudentAttendanceSummary(c, 1, st.id), a2 = getStudentAttendanceSummary(c, 2, st.id), a3 = getStudentAttendanceSummary(c, 3, st.id);
+    const totUnexcused = a1.unexcusedHours + a2.unexcusedHours + a3.unexcusedHours, totExcused = a1.excusedHours + a2.excusedHours + a3.excusedHours;
+    const valid = [g1, g2, g3].filter(v => v !== null), fin = valid.length ? clampGrade(valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(1) : '';
+    csv += `"${st.name}",${g1 !== null ? g1.toFixed(1) : ''},${g2 !== null ? g2.toFixed(1) : ''},${g3 !== null ? g3.toFixed(1) : ''},${fin},${totUnexcused},${totExcused}\n`;
+  });
+  downloadBlob(csv, `AulaBud_${c.name.replace(/\s+/g, '_')}_${appState.lang === 'en' ? 'Grades_SED' : 'Notas_SED'}.csv`, 'text/csv;charset=utf-8;');
+}
+
+function exportBackupJSON() { downloadBlob(JSON.stringify(appState, null, 2), `AulaBud_Backup_${new Date().toISOString().split('T')[0]}.json`, 'application/json'); }
+
+function importBackupJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (Array.isArray(parsed.courses)) {
+        appState = parsed;
+        if (appState.courses.length && !appState.activeCourseId) appState.activeCourseId = appState.courses[0].id;
+        saveState(); closeModal(); initUI(); showToast(t('backupRestored'));
+      } else { showToast(t('invalidFile')); }
+    } catch (err) { showToast(t('invalidFile')); }
+  };
+  reader.readAsText(file);
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+}
+
+loadState();
+initUI();
+</script>
+</body>
+</html>
